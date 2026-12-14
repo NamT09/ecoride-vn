@@ -882,15 +882,8 @@ table.data .chg-cell.flat{color:var(--muted)}
           <p class="hint" id="notifyStatus">Đang kiểm tra cấu hình Gmail…</p>
         </div>
       </div>
-      <div class="secret-box" style="margin-top:18px">
-        <label for="cronSecretInput" class="secret-label">CRON_SECRET <span>(xác thực gửi email — chỉ lưu trong trình duyệt của bạn)</span></label>
-        <div class="secret-row">
-          <input id="cronSecretInput" type="password" class="secret-input" placeholder="Dán CRON_SECRET từ Vercel → Environment Variables" autocomplete="off" spellcheck="false">
-          <button class="btn btn-primary" id="testEmailBtn" type="button">Gửi email thử nghiệm</button>
-        </div>
-        <p class="hint" id="emailTestHint">Secret không nằm trong mã nguồn và không lên git. Nhập một lần, trình duyệt nhớ cho lần sau.</p>
-      </div>
-      <div class="calc-actions" style="margin-top:14px">
+      <div class="calc-actions" style="margin-top:18px">
+        <button class="btn btn-primary" id="testEmailBtn" type="button">Gửi email thử nghiệm</button>
         <button class="btn btn-soft" data-tab="system" type="button">Xem hướng dẫn cấu hình →</button>
       </div>
     </div>
@@ -1528,30 +1521,23 @@ $("liters").addEventListener("change",()=>{const n=Number($("liters").value);if(
 $("refreshBtn").addEventListener("click",()=>{loadPrices(true);toast("Đang kiểm tra giá mới từ Bộ Công Thương…","info");});
 $("clearHistory").addEventListener("click",()=>{localStorage.removeItem("ecoride-calcs");renderCalcHistory();toast("Đã xóa lịch sử tính toán.","ok");});
 $("testEmailBtn").addEventListener("click",async()=>{
-  const secretInput=$("cronSecretInput");
-  let secret=secretInput?secretInput.value.trim():"";
-  if(!secret){toast("Nhập CRON_SECRET vào ô bên cạnh để xác thực gửi email.","err");if(secretInput)secretInput.focus();return;}
-  localStorage.setItem("ecoride-cron-secret",secret);
   const btn=$("testEmailBtn");const orig=btn.textContent;btn.disabled=true;btn.textContent="Đang gửi…";
   try{
-    const r=await fetch("/api/cron/test-email",{method:"POST",headers:{"Authorization":"Bearer "+secret}});
+    const r=await fetch("/api/test-email",{method:"POST"});
     if(r.ok){toast("Đã gửi email thử ✓ Kiểm tra hộp thư đến (hoặc mục Spam lần đầu).","ok");}
     else{
       let detail="";try{detail=(await r.json()).detail||"";}catch(_){}
-      if(r.status===401)toast("Sai CRON_SECRET — kiểm tra lại giá trị từ Vercel Environment Variables.","err");
-      else if(r.status===400)toast("Server báo Gmail chưa cấu hình (thiếu GMAIL_USER / GMAIL_APP_PASSWORD).","err");
-      else if(r.status===500)toast("Server chưa set biến CRON_SECRET trong env.","err");
+      if(r.status===400)toast("Gmail chưa cấu hình trên server (thiếu GMAIL_USER / GMAIL_APP_PASSWORD).","err");
+      else if(r.status===429)toast("Vừa gửi rồi — đợi 60 giây rồi bấm lại.","err");
       else if(r.status===502)toast("Gửi email thất bại"+(detail?": "+detail:"")+".","err");
       else toast("Lỗi "+r.status+(detail?": "+detail:"")+".","err");
     }
   }catch(err){
     if(demoMode)toast("Chế độ demo: chưa kết nối được API (backend chưa deploy cùng domain).","err");
-    else toast("Không kết nối được /api/cron/test-email — kiểm tra mạng hoặc backend.","err");
+    else toast("Không kết nối được /api/test-email — kiểm tra mạng hoặc backend.","err");
   }
   btn.disabled=false;btn.textContent=orig;
 });
-// Restore saved CRON_SECRET into the input on load
-(function(){const s=localStorage.getItem("ecoride-cron-secret");const inp=$("cronSecretInput");if(s&&inp)inp.value=s;})();
 document.querySelectorAll("[data-range]").forEach(btn=>btn.addEventListener("click",()=>{rangeMonths=Number(btn.dataset.range);document.querySelectorAll("[data-range]").forEach(b=>b.classList.toggle("selected",b===btn));drawChart(historyRows);}));
 
 // CSS for pop animation (already in styles? add here if missing)

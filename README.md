@@ -73,7 +73,8 @@ Khi API chạy lần đầu, ứng dụng tự tạo bảng `fuel_prices`. Mỗi
 - `GET /api/history?code=E5_RON92&limit=100`
 - `GET /api/cron/update-prices` (Vercel Cron)
 - `POST /api/cron/update-prices` (kiểm tra thủ công)
-- `POST /api/cron/test-email` (gửi email thử, cần `CRON_SECRET`)
+- `POST /api/cron/test-email` (gửi email thử, cần `CRON_SECRET` — cho cron/admin curl)
+- `POST /api/test-email` (gửi email thử cho nút UI, **không cần `CRON_SECRET`** — throttle 1 mail/60s/IP, người nhận cố định)
 
 `/api/history` trả bản ghi theo thứ tự thời gian tăng dần để biểu đồ vẽ chính xác. Nếu database trước đây chỉ có một vài kỳ giá, biểu đồ không thể tự tạo lại dữ liệu cũ chưa từng được lưu.
 
@@ -93,6 +94,8 @@ curl -X POST https://<ten-project>.vercel.app/api/cron/test-email \
 ```
 
 Kết quả `{"status":"sent",...}` nghĩa là Gmail hoạt động; email nằm trong hộp thư đến (hoặc Spam lần đầu).
+
+**Cách dễ hơn — nút trên web:** sau khi redeploy, mở tab **Cảnh báo** và bấm **"Gửi email thử nghiệm"**. Nút gọi `POST /api/test-email` (endpoint riêng, không cần `CRON_SECRET`), gửi thẳng tới người nhận đã cấu hình, giới hạn 1 mail / 60 giây / IP để tránh lạm dụng. Không phải nhập secret gì cả.
 
 Khi lần cập nhật mới có giá khác kỳ đã lưu trước đó, backend gửi một email liệt kê các loại xăng đổi giá, mức tăng/giảm, thời điểm hiệu lực và link nguồn. Lỗi gửi email không làm hỏng việc lưu giá. Gmail cá nhân giới hạn khoảng 500 email mỗi ngày, đủ cho mục đích này. Cấu hình hiện tại gửi tới danh sách người nhận do quản trị viên khai báo, chưa phải hệ thống để người dùng tự đăng ký.
 

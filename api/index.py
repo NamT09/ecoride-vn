@@ -10,7 +10,7 @@ from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 try:
@@ -62,6 +62,13 @@ def init_db():
         )
         """)
         con.execute("CREATE INDEX IF NOT EXISTS idx_fuel_prices_code_effective ON fuel_prices(code, effective_at DESC)")
+        con.execute("""
+        CREATE TABLE IF NOT EXISTS test_email_log (
+            ip TEXT NOT NULL,
+            sent_at TIMESTAMPTZ NOT NULL
+        )
+        """)
+        con.execute("CREATE INDEX IF NOT EXISTS idx_test_email_log_ip_time ON test_email_log(ip, sent_at DESC)")
         con.commit()
 
 
@@ -562,3 +569,49 @@ def test_email_post(
     x_cron_secret: str | None = Header(default=None),
 ):
     return _test_email(authorization, x_cron_secret)
+
+
+def _client_ip(request: Request) -> str:
+    """Real client IP. Vercel puts it in x-forwarded-for."""
+    xff = request.headers.get("x-forwarded-for")
+    if xff:
+        return xff.split(",")[0].strip() or "unknown"
+    return request.client.host if request.client else "unknown"
+
+
+def _throttle_test_email(ip: str, min_interval_seconds: int = 60) -> bool:
+    """True if this IP may send another test email now (max 1 per window)."""
+    cutoff = (datetime.now(timezone.utc) - timedelta(seconds=min_interval_seconds)).isoformat()
+    with db() as con:
+        row = con.execute(
+            "SELECT MAX(sent_at) AS last FROM test_email_log WHERE ip = %s AND sent_at > %s",
+            (ip, cutoff),
+        ).fetchone()
+        return row is None or row.get("last") is None
+
+
+def _log_test_email(ip: str):
+    with db() as con:
+        con.execute(
+            "INSERT INTO test_email_log (ip, sent_at) VALUES (%s, %s)",
+            (ip, datetime.now(timezone.utc).isoformat()),
+        )
+        con.execute("DELETE FROM test_email_log WHERE sent_at < (NOW() - INTERVAL '7 days')")
+        con.commit()
+
+
+@app.api_route("/api/test-email", methods=["GET", "POST"])
+def public_test_email(request: Request):
+    """Email thử một chạm cho UI. KHÔNG cần CRON_SECRET: người nhận cố định
+    (NOTIFY_EMAIL_TO / GMAIL_USER) và giới hạn 1 mail / 60s / IP nên không lạm dụng được."""
+    ip = _client_ip(request)
+    if not _throttle_test_email(ip, 60):
+        raise HTTPException(status_code=429, detail="Vừa gửi email thử rồi — đợi 60 giây rồi thử lại.")
+    if not notification_configured():
+        raise HTTPException(status_code=400, detail="Gmail chưa được cấu hình: cần GMAIL_USER và GMAIL_APP_PASSWORD")
+    try:
+        result = send_test_email()
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Gửi email thất bại: {e}")
+    _log_test_email(ip)
+    return {"status": "sent", **result}

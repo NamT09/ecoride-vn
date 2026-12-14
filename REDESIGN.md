@@ -80,6 +80,17 @@ Bản này redesign lại toàn bộ frontend của dự án (trước là FuelW
 
 2. **Tooltip biểu đồ thị trường**: trước đây chỉ có `<title>` native trên circle r=4 (diện tích hover quá nhỏ, gần như không bấm được). Giờ `drawChart` thêm: một `<rect>` vô hình phủ toàn plot area (bắt sự kiện hover), một guide line dọc + 2 highlight dot (E5/E10). Di chuột vào bất kỳ đâu trong chart → tìm mốc thời gian gần con trỏ nhất → hiện guide line + dot tại giá ngày đó + tooltip HTML gồm ngày (dd/mm/yyyy) và giá cả hai loại xăng. Rời chuột → ẩn hết. Verified headless: hover giữa chart → guide opacity 1 (x=380), tooltip hiện "01/11/2026 / E5 RON92 22.600 đ / E10 RON95-III 23.900 đ", 2 dot hiện; leave → opacity 0.
 
+## Bản sửa #4 (sau phản hồi người dùng — bỏ ô nhập CRON_SECRET)
+
+**Vấn đề:** Bản sửa #3 bắt người dùng dán `CRON_SECRET` vào ô input mỗi lần muốn test email → bất tiện, dễ quên. Người dùng hỏi: sao không tự dùng secret từ env var? — vì trình duyệt **không thể** đọc env var của server (lỗ hổng bảo mật). Cách đúng không phải là bắt trình duyệt giữ secret, mà là **bỏ luôn yêu cầu secret ở nút test**.
+
+**Giải pháp — endpoint public `/api/test-email` (không cần CRON_SECRET):**
+- Backend (`api/index.py`): thêm `@app.api_route("/api/test-email", methods=["GET","POST"])` gọi thẳng `send_test_email()`, **không** qua `check_cron_secret`. An toàn vì: (1) người nhận **cố định** (`NOTIFY_EMAIL_TO` / `GMAIL_USER`, không nhận địa chỉ tùy ý từ request), (2) **throttle 1 mail / 60s / IP** qua bảng DB `test_email_log` (log IP + thời gian, tự dọn log > 7 ngày), (3) chỉ gửi khi Gmail đã cấu hình. Trả **400** (Gmail chưa cấu hình), **429** (throttle), **502** (gửi fail).
+- Frontend: **bỏ hẳn ô input CRON_SECRET** + logic localStorage + restore-on-load. Nút "Gửi email thử nghiệm" giờ là **1 chạm**: `fetch("POST /api/test-email")` không header auth. Toast phân biệt 200/400/429/502.
+- Endpoint cũ `/api/cron/test-email` (có CRON_SECRET) **giữ nguyên** cho cron / admin curl.
+
+**Kết quả:** test email không cần nhập gì, không cần nhớ secret. CRON_SECRET chỉ còn vai trò bảo vệ cron server-to-server (tự auth qua Vercel), đúng nghĩa thiết kế. Verified headless (mock route): `hasInput=false`, request `POST /api/test-email` với `auth=null` (không header), click lần 2 vẫn `POST auth=null` (throttle xử lý qua status 429), `localStorage` không chứa secret. 0 page error.
+
 ## Để revert brand về FuelWise
 
 Nếu muốn giữ brand FuelWise thay vì EcoRide, chỉ cần trong `index.html`:
