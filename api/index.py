@@ -168,6 +168,33 @@ def discover_latest_announcement():
     return sorted(candidates, key=title_key, reverse=True)[0]  # newest first -> (title, url)
 
 
+def send_telegram_price_change(changes, effective_at, source_url):
+    """Send one alert to the configured Telegram chat. Missing config is a no-op."""
+    token = os.getenv("TELEGRAM_BOT_TOKEN")
+    chat_id = os.getenv("TELEGRAM_CHAT_ID")
+    if not token or not chat_id or not changes:
+        return {"configured": bool(token and chat_id), "sent": False}
+    lines = ["⛽ GIÁ XĂNG VỪA THAY ĐỔI", ""]
+    for item in changes:
+        delta = item["new"] - item["old"]
+        direction = "tăng" if delta > 0 else "giảm"
+        fmt = lambda n: f"{n:,}".replace(",", ".")
+        lines.append(
+            f'{item["name"]}: {fmt(item["new"])} đ/lít '
+            f'({direction} {fmt(abs(delta))} đ/lít)'
+        )
+    lines.extend(["", f"Hiệu lực: {effective_at}", f"Nguồn: {source_url}"])
+    response = requests.post(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        json={"chat_id": chat_id, "text": "\n".join(lines), "disable_web_page_preview": True},
+        timeout=REQUEST_TIMEOUT,
+    )
+    response.raise_for_status()
+    if not response.json().get("ok"):
+        raise RuntimeError("Telegram API rejected the notification")
+    return {"configured": True, "sent": True}
+
+
 def collect_prices():
     title, source_url = discover_latest_announcement()
     r = requests.get(source_url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
@@ -188,7 +215,22 @@ def collect_prices():
         "E10_RON95_III": ("E10 RON95-III", e10),
     }
 
+    changes = []
     with db() as con:
+        previous_rows = con.execute("""
+            SELECT DISTINCT ON (code) code, name, price_vnd
+            FROM fuel_prices
+            ORDER BY code, effective_at DESC, id DESC
+        """).fetchall()
+        previous = {row["code"]: row for row in previous_rows}
+        for code, (name, new_price) in values.items():
+            old_row = previous.get(code)
+            if old_row and int(old_row["price_vnd"]) != new_price:
+                changes.append({
+                    "code": code, "name": name,
+                    "old": int(old_row["price_vnd"]), "new": new_price
+                })
+
         for code, (name, price) in values.items():
             con.execute("""
                 INSERT INTO fuel_prices
@@ -202,11 +244,22 @@ def collect_prices():
             """, (code, name, price, effective, SOURCE_NAME, source_url, now))
         con.commit()
 
+    notification = {"configured": bool(os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_CHAT_ID")), "sent": False}
+    notification_error = None
+    if changes:
+        try:
+            notification = send_telegram_price_change(changes, effective, source_url)
+        except Exception as exc:
+            notification_error = str(exc)
+
     return {
         "announcement_title": title,
         "source_url": source_url,
         "effective_at": effective,
         "checked_at": now,
+        "changes": changes,
+        "notification": notification,
+        "notification_error": notification_error,
         "prices": [
             {"code": code, "name": name, "price_vnd": price}
             for code, (name, price) in values.items()
@@ -322,6 +375,7 @@ def prices(refresh: bool = Query(False)):
         "refresh_attempted": refresh_attempted,
         "refresh_error": refresh_error,
         "last_checked": get_last_checked(),
+        "notification_configured": bool(os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_CHAT_ID")),
     }
 
 
@@ -342,16 +396,43 @@ def price(code: str):
 
 
 @app.get("/api/history")
-def history(limit: int = Query(20, ge=1, le=100)):
+def history(
+    limit: int = Query(100, ge=1, le=500),
+    code: str | None = Query(None),
+):
+    """Return confirmed price records in chronological order for charting."""
     init_db()
+    allowed = {"E5_RON92", "E10_RON95_III"}
+    if code and code not in allowed:
+        raise HTTPException(status_code=400, detail="Unsupported fuel code")
     with db() as con:
-        rows = con.execute("""
-            SELECT code,name,price_vnd,effective_at,source_name,source_url,updated_at
-            FROM fuel_prices
-            ORDER BY effective_at DESC, code ASC
-            LIMIT %s
-        """, (limit,)).fetchall()
-    return {"history": rows}
+        if code:
+            rows = con.execute("""
+                SELECT code,name,price_vnd,effective_at,source_name,source_url,updated_at
+                FROM (
+                    SELECT DISTINCT ON (code, effective_at)
+                        code,name,price_vnd,effective_at,source_name,source_url,updated_at,id
+                    FROM fuel_prices
+                    WHERE code=%s
+                    ORDER BY code,effective_at,id DESC
+                ) AS deduplicated
+                ORDER BY effective_at DESC
+                LIMIT %s
+            """, (code, limit)).fetchall()
+        else:
+            rows = con.execute("""
+                SELECT code,name,price_vnd,effective_at,source_name,source_url,updated_at,id
+                FROM (
+                    SELECT DISTINCT ON (code, effective_at)
+                        code,name,price_vnd,effective_at,source_name,source_url,updated_at,id
+                    FROM fuel_prices
+                    ORDER BY code,effective_at,id DESC
+                ) AS deduplicated
+                ORDER BY effective_at DESC
+                LIMIT %s
+            """, (limit,)).fetchall()
+    rows = list(reversed(rows))
+    return {"history": rows, "count": len(rows)}
 
 
 def _update_prices(

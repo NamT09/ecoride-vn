@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Tính tiền xăng, quy đổi số tiền thành số lít và theo dõi lịch sử giá xăng tại Việt Nam.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <title>FuelWise Việt Nam · Tính tiền xăng</title>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="FuelWise trang chủ"><span class="brand-mark">F</span><span>FUELWISE <small>VIỆT NAM</small></span></a>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Đổi giao diện" title="Đổi giao diện">☾</button>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">CÔNG CỤ TÍNH TOÁN NHIÊN LIỆU</p>
+        <h1>Đổ xăng thông minh.<br><span>Chi tiêu chủ động.</span></h1>
+        <p class="hero-sub">Tính nhanh số tiền, số lít và theo dõi biến động giá xăng.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="fuel-symbol">⛽</div><span class="spark spark-one">✦</span><span class="spark spark-two">✧</span></div>
+    </section>
+
+    <section class="calculator panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">MÁY TÍNH NHIÊN LIỆU</p><h2>Tính tiền xăng</h2></div>
+        <span class="live-pill"><i></i> Giá tham chiếu</span>
+      </div>
+      <label for="fuel">Loại xăng</label>
+      <select id="fuel" class="control"></select>
+
+      <div class="mode-switch" role="tablist" aria-label="Chế độ tính">
+        <button id="moneyMode" class="mode-btn active" type="button" role="tab" aria-selected="true">Theo số tiền</button>
+        <button id="litersMode" class="mode-btn" type="button" role="tab" aria-selected="false">Theo số lít</button>
+      </div>
+
+      <div id="moneyPanel" class="entry-panel">
+        <label for="amount">Bạn muốn đổ bao nhiêu tiền?</label>
+        <div class="money-input-wrap"><input id="amount" class="control amount-control" type="text" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 200.000"><span>VNĐ</span></div>
+        <div class="preset-label">MỨC TIỀN PHỔ BIẾN</div>
+        <div class="presets" id="presets">
+          <button type="button" data-amount="20000">20.000đ</button>
+          <button type="button" data-amount="50000">50.000đ</button>
+          <button type="button" data-amount="100000">100.000đ</button>
+          <button type="button" data-amount="200000">200.000đ</button>
+          <button type="button" data-amount="300000">300.000đ</button>
+          <button type="button" data-amount="500000">500.000đ</button>
+        </div>
+        <div class="result-box">
+          <div><span class="result-caption">Bạn sẽ nhận được khoảng</span><strong id="litersResult">—</strong><span class="result-unit">lít xăng</span></div>
+          <span class="result-icon">↗</span>
+        </div>
+      </div>
+
+      <div id="litersPanel" class="entry-panel" hidden>
+        <label for="liters">Số lít muốn đổ</label>
+        <div class="money-input-wrap"><input id="liters" class="control amount-control" type="number" min="0" step="0.001" inputmode="decimal" placeholder="Ví dụ: 2.2"><span>LÍT</span></div>
+        <div class="result-box">
+          <div><span class="result-caption">Số tiền dự kiến cần thanh toán</span><strong id="totalResult">—</strong><span class="result-unit">đồng</span></div>
+          <span class="result-icon">↗</span>
+        </div>
+      </div>
+
+      <div class="price-meta"><span>Giá tham chiếu / lít</span><strong id="unitPrice">Đang tải…</strong></div>
+      <button id="refreshBtn" class="refresh-btn" type="button"><span>↻</span> Cập nhật giá mới nhất</button>
+      <p id="status" class="status" role="status" aria-live="polite">Đang tải giá...</p>
+      <p id="updatedAt" class="updated-at"></p>
+      <a id="source" class="source-link" target="_blank" rel="noopener">Xem thông báo từ Bộ Công Thương ↗</a>
+      <p class="fine-print">Kết quả là giá trị ước tính theo giá tham chiếu, có thể khác giá bán thực tế tại từng cửa hàng.</p>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">DỮ LIỆU THỊ TRƯỜNG</p><h2>Biến động giá xăng</h2></div>
+        <span class="chart-tag">LỊCH SỬ</span>
+      </div>
+      <div class="chart-summary">
+        <div><span>E5 RON92</span><strong id="e5Latest">—</strong><small id="e5Change">Chưa có dữ liệu</small></div>
+        <div><span>E10 RON95-III</span><strong id="e10Latest">—</strong><small id="e10Change">Chưa có dữ liệu</small></div>
+      </div>
+      <div class="chart-toolbar">
+        <span>Giá theo thời gian</span>
+        <div class="range-switch" aria-label="Khoảng thời gian">
+          <button data-range="1" type="button">1T</button><button class="selected" data-range="3" type="button">3T</button><button data-range="6" type="button">6T</button><button data-range="12" type="button">1N</button>
+        </div>
+      </div>
+      <div id="chart" class="chart" aria-live="polite"><div class="chart-empty">Đang tải lịch sử giá…</div></div>
+      <div class="chart-legend"><span><i class="legend-e5"></i>E5 RON92</span><span><i class="legend-e10"></i>E10 RON95-III</span></div>
+      <p id="historyNote" class="fine-print">Biểu đồ sử dụng các kỳ giá đã được lưu trong hệ thống. Dữ liệu chỉ bắt đầu từ thời điểm ứng dụng có lịch sử.</p>
+    </section>
+
+    <section class="lower-grid">
+      <div class="panel info-panel"><span class="info-icon">◷</span><div><h3>Cập nhật minh bạch</h3><p>Giá được đối chiếu với thông báo của Bộ Công Thương. Khi nguồn lỗi, hệ thống giữ lại mức giá đã xác nhận gần nhất.</p></div></div>
+      <div class="panel info-panel"><span class="info-icon">↗</span><div><h3>Lịch sử tính toán</h3><p id="calcHistory">Các phép tính gần đây sẽ hiển thị tại đây trên thiết bị của bạn.</p><button id="clearHistory" class="text-btn" type="button">Xóa lịch sử</button></div></div>
+    </section>
+
+    <section class="panel notify-panel">
+      <div class="notify-icon">✉</div><div><p class="eyebrow">KHÔNG BỎ LỠ BIẾN ĐỘNG</p><h2>Nhận thông báo khi giá đổi</h2><p>Ứng dụng hỗ trợ gửi cảnh báo qua Telegram khi quản trị viên cấu hình Bot và Chat ID trên Vercel.</p><p class="notify-hint" id="notifyStatus">Thông báo Telegram chưa được cấu hình.</p></div>
+    </section>
+
+    <footer><span class="footer-brand">FUELWISE VIỆT NAM</span><span>Thông tin tham chiếu · Không phải giá cam kết tại cây xăng</span></footer>
+  </main>
+  <script src="/app.js" defer></script>\n  <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
+</body>
+</html>

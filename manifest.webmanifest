@@ -1,9 +1,18 @@
 {
-  "name": "Tính tiền xăng Việt Nam",
-  "short_name": "Tính tiền xăng",
+  "name": "FuelWise Việt Nam - Tính tiền xăng",
+  "short_name": "FuelWise",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#eef2f7",
-  "theme_color": "#0f172a",
-  "lang": "vi"
+  "background_color": "#f2f5fa",
+  "theme_color": "#101a30",
+  "lang": "vi",
+  "description": "Tính tiền xăng, quy đổi số tiền thành số lít và theo dõi lịch sử giá.",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

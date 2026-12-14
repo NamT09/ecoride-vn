@@ -1,120 +1,74 @@
-# Vietnam Fuel Calculator — Vercel
+# FuelWise Việt Nam — Vietnam Fuel Calculator
 
-Ứng dụng web tính tiền xăng theo số lít, chạy cloud trên Vercel và tự đồng bộ giá tham chiếu từ Bộ Công Thương.
+Ứng dụng web tính tiền xăng theo hai chiều, theo dõi lịch sử giá tham chiếu và tùy chọn nhận cảnh báo Telegram. Frontend tĩnh được phục vụ từ root; backend FastAPI chạy dưới `/api` trên Vercel.
 
-## Cấu trúc project
+## Cấu trúc
 
 ```text
-vietnam-fuel-calculator/
-├── api/
-│   └── index.py
+├── api/index.py
 ├── index.html
 ├── app.js
 ├── style.css
 ├── manifest.webmanifest
+├── public/                 # Bản frontend đồng bộ để tương thích
 ├── .env.example
-├── .gitignore
-├── README.md
 ├── requirements.txt
 └── vercel.json
 ```
 
-Frontend được đặt ở repo root để Vercel phục vụ `index.html` trực tiếp. FastAPI nằm trong `api/index.py` và được Vercel nhận diện là Python Serverless Function. Không cần route rewrite cho frontend.
+## Chức năng
 
-## Kiến trúc
+- Tính số lít từ số tiền và tính tiền từ số lít.
+- Mức tiền nhanh: 20.000đ, 50.000đ, 100.000đ, 200.000đ, 300.000đ, 500.000đ.
+- Lịch sử giá E5 RON92 và E10 RON95-III từ dữ liệu đã lưu trong PostgreSQL.
+- Thống kê giá gần nhất và so sánh với kỳ trước.
+- Lưu 5 phép tính gần đây trên trình duyệt (localStorage).
+- Dark mode lưu theo thiết bị.
+- Cảnh báo Telegram tùy chọn khi giá được cập nhật và có thay đổi.
 
-- Frontend: HTML/CSS/JavaScript responsive, có PWA manifest.
-- Backend: FastAPI trên Vercel Serverless Functions.
-- Database: PostgreSQL (Supabase/Neon đều được).
-- Price source: website Bộ Công Thương.
-- Scheduler: Vercel Cron.
-- Fallback: nếu nguồn giá lỗi, dữ liệu cuối cùng đã lưu không bị xóa.
+## Vercel deployment
 
-Bộ Công Thương công bố các mức giá/giá cơ sở theo từng kỳ. App coi thời điểm công bố/áp dụng trong thông báo là dữ liệu nguồn, không giả định rằng mọi thay đổi đều xảy ra theo một lịch cố định.
-
-## 1. PostgreSQL
-
-Tạo một PostgreSQL database trên Supabase hoặc Neon và lấy connection string.
-
-Environment variable cần có:
-
-```env
-DATABASE_URL=...
-```
-
-Khi API chạy lần đầu, bảng `fuel_prices` được tạo tự động nếu database account có quyền tạo bảng.
-
-## 2. GitHub
-
-Upload **nội dung bên trong project** lên repository, không upload một thư mục ZIP lồng bên trong. Repo phải có `index.html` ở root và `api/index.py` trong thư mục `api/`.
-
-Không commit `.env`, secret, `__pycache__` hoặc `*.pyc`.
-
-## 3. Vercel
-
-Import repository vào Vercel. Không cần cấu hình Root Directory khác mặc định.
+Import repository vào Vercel, giữ Root Directory mặc định. Frontend nằm ở root (`index.html`, `app.js`, `style.css`); FastAPI nằm trong `api/index.py`.
 
 Environment Variables:
 
-- `DATABASE_URL` = connection string PostgreSQL
-- `CRON_SECRET` = chuỗi bí mật ngẫu nhiên
+- `DATABASE_URL`: PostgreSQL connection string.
+- `CRON_SECRET`: secret ngẫu nhiên dùng bảo vệ endpoint Cron.
+- `TELEGRAM_BOT_TOKEN`: token BotFather cấp (tùy chọn).
+- `TELEGRAM_CHAT_ID`: chat ID nhận cảnh báo (tùy chọn).
 
-## 4. Deploy
+Không commit các secret lên GitHub.
 
-Vercel sẽ phục vụ `index.html` ở `/` và các asset `app.js`, `style.css`, `manifest.webmanifest` ở root. FastAPI được phục vụ dưới `/api/*`.
+## PostgreSQL
 
-Các endpoint chính:
+Khi API chạy lần đầu, ứng dụng tự tạo bảng `fuel_prices`. Mỗi kỳ giá được lưu theo `code` và `effective_at`; dữ liệu lịch sử sẽ tăng dần theo các lần cập nhật giá thành công. Nếu nguồn Bộ Công Thương lỗi, giá đã xác nhận trước đó vẫn được giữ.
+
+## API
 
 - `GET /api/health`
 - `GET /api/prices`
 - `GET /api/prices/{code}`
-- `GET /api/history`
+- `GET /api/history?limit=500`
+- `GET /api/history?code=E5_RON92&limit=100`
 - `GET /api/cron/update-prices` (Vercel Cron)
-- `POST /api/cron/update-prices` (manual test)
+- `POST /api/cron/update-prices` (kiểm tra thủ công)
 
-## 5. Khởi tạo giá
+`/api/history` trả bản ghi theo thứ tự thời gian tăng dần để biểu đồ vẽ chính xác. Nếu database trước đây chỉ có một vài kỳ giá, biểu đồ không thể tự tạo lại dữ liệu cũ chưa từng được lưu.
 
-Sau deploy, mở:
+## Telegram
 
-```text
-https://<project>.vercel.app/api/prices?refresh=true
-```
+1. Tạo bot bằng BotFather và lấy token.
+2. Mở cuộc trò chuyện với bot, nhấn Start.
+3. Lấy Chat ID của cuộc trò chuyện (có thể dùng `getUpdates` của Telegram Bot API).
+4. Thêm `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID` vào Vercel Environment Variables.
+5. Redeploy.
 
-API sẽ tạo bảng nếu cần và thử lấy giá từ nguồn. Nếu lấy thành công, dữ liệu được lưu vào PostgreSQL.
+Khi lần cập nhật mới có giá khác kỳ đã lưu trước đó, backend gửi một thông báo. Lỗi Telegram không làm hỏng việc lưu giá. Cấu hình hiện tại gửi tới một chat quản trị đã định trước, chưa phải hệ thống đăng ký nhiều người dùng.
 
-Nếu lần refresh mới thất bại nhưng database đã có giá hợp lệ, API giữ và trả về giá đã lưu.
+## Cron
 
-## 6. Cron
+`vercel.json` hiện cấu hình lịch chạy theo UTC. Khả năng sử dụng Cron phụ thuộc gói Vercel. Cơ chế refresh khi dữ liệu cũ vẫn được giữ trong API.
 
-Project có hai lịch UTC:
+## Lưu ý
 
-- `08:10 UTC` = `15:10` giờ Việt Nam
-- `09:30 UTC` = `16:30` giờ Việt Nam
-
-Vercel Cron gọi endpoint bằng HTTP GET; project đã hỗ trợ GET cho endpoint này. POST vẫn được giữ để kiểm tra thủ công.
-
-Khả năng chạy Cron với tần suất nào phụ thuộc gói Vercel hiện tại. Không nên thiết kế hệ thống phụ thuộc tuyệt đối vào Cron vì app còn có cơ chế refresh khi dữ liệu stale.
-
-## 7. Bảo mật Cron
-
-Backend yêu cầu `CRON_SECRET`. Request có thể cung cấp:
-
-```text
-Authorization: Bearer <CRON_SECRET>
-```
-
-hoặc:
-
-```text
-x-cron-secret: <CRON_SECRET>
-```
-
-Không commit secret thật lên GitHub.
-
-## 8. Giá hiển thị
-
-App hiển thị giá tham chiếu lấy từ thông báo của Bộ Công Thương, không khẳng định đây là giá bán thực tế tại từng cửa hàng.
-
-## 9. Local development
-
-Production không phụ thuộc PC/laptop đang bật. Sau khi deploy, frontend, API và Cron chạy trên hạ tầng Vercel; PostgreSQL nằm ở provider bên ngoài.
+Giá hiển thị là giá tham chiếu theo thông báo nguồn, không cam kết giá bán tại từng cửa hàng. Không đưa `.env`, token Telegram, `DATABASE_URL` hoặc `CRON_SECRET` lên GitHub.
