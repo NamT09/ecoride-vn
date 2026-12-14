@@ -74,6 +74,12 @@ Bản này redesign lại toàn bộ frontend của dự án (trước là FuelW
 
 2. **Sửa điều hướng tab**: trước đây `setTab()` gọi `window.scrollTo({top:0})` sau khi đổi panel → trang cuộn về đầu, hiện lại hero ("khung trên cùng") thay vì nhảy tới nội dung panel đích. Giờ `setTab()` cuộn tới vị trí panel đích (trừ chiều cao nav sticky + 12px), chỉ tab **home** giữ `top:0` để xem landing. Áp dụng cho mọi phần tử `[data-tab]`: 5 nút tab, CTA "Tính ngay →" / "Bắt đầu tính tiền" / "Xem biểu đồ giá" / "Mở máy tính đầy đủ" / "Xem hướng dẫn cấu hình", footer links, socials. Verified headless: mỗi click active đúng panel + heading panel nhìn thấy trong viewport + scrollY > 0.
 
+## Bản sửa #3 (sau phản hồi người dùng)
+
+1. **Sửa nút "Gửi email thử nghiệm" (CRON_SECRET)**: trước đây nút chỉ hiện toast "Cần CRON_SECRET để xác thực" mà không gọi API → báo lỗi. Giờ tab Cảnh báo có ô input `CRON_SECRET` (type=password) cạnh nút. Bấm gửi → `fetch("POST /api/cron/test-email", {headers:{"Authorization":"Bearer "+secret}})`. Phân biệt lỗi theo status backend trả về: **401** = sai secret, **400** = Gmail chưa cấu hình (thiếu `GMAIL_USER`/`GMAIL_APP_PASSWORD`), **500** = server chưa set `CRON_SECRET` trong env, **502** = gửi email thất bại (kèm detail). Secret lưu `localStorage` (chỉ trong trình duyệt), tự điền lại khi reload — **không hardcode vào mã nguồn** (sẽ lộ khi lên git). Verified headless (mock route): request là `POST` + header đúng `Bearer <secret>`, empty click không fetch, localStorage persist + restore OK.
+
+2. **Tooltip biểu đồ thị trường**: trước đây chỉ có `<title>` native trên circle r=4 (diện tích hover quá nhỏ, gần như không bấm được). Giờ `drawChart` thêm: một `<rect>` vô hình phủ toàn plot area (bắt sự kiện hover), một guide line dọc + 2 highlight dot (E5/E10). Di chuột vào bất kỳ đâu trong chart → tìm mốc thời gian gần con trỏ nhất → hiện guide line + dot tại giá ngày đó + tooltip HTML gồm ngày (dd/mm/yyyy) và giá cả hai loại xăng. Rời chuột → ẩn hết. Verified headless: hover giữa chart → guide opacity 1 (x=380), tooltip hiện "01/11/2026 / E5 RON92 22.600 đ / E10 RON95-III 23.900 đ", 2 dot hiện; leave → opacity 0.
+
 ## Để revert brand về FuelWise
 
 Nếu muốn giữ brand FuelWise thay vì EcoRide, chỉ cần trong `index.html`:
