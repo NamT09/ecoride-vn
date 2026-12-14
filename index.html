@@ -492,7 +492,7 @@ table.data .chg-cell.flat{color:var(--muted)}
   border-top:1px solid var(--border);
   background:var(--bg-2);
 }
-.footer-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:32px;margin-bottom:36px}
+.footer-top{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:32px;margin-bottom:36px}
 .footer-brand{display:flex;flex-direction:column;gap:14px;max-width:280px}
 .footer-brand p{font-size:12.5px;color:var(--muted);line-height:1.7}
 .footer-brand .socials{display:flex;gap:8px}
@@ -1033,32 +1033,9 @@ table.data .chg-cell.flat{color:var(--muted)}
           <li><a href="#system" data-tab="system">Lịch Cron</a></li>
         </ul>
       </div>
-      <div class="footer-col">
-        <h4>Tài nguyên</h4>
-        <ul>
-          <li><a href="#system" data-tab="system">API endpoints</a></li>
-          <li><a href="#system" data-tab="system">Methodology</a></li>
-          <li><a href="#system" data-tab="system">Tech stack</a></li>
-          <li><a href="#alerts" data-tab="alerts">Hướng dẫn Gmail</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Pháp lý</h4>
-        <ul>
-          <li><a href="#system" data-tab="system">Điều khoản</a></li>
-          <li><a href="#system" data-tab="system">Bảo mật</a></li>
-          <li><a href="#system" data-tab="system">Miễn trừ</a></li>
-          <li><a href="#home" data-tab="home">Giá tham chiếu</a></li>
-        </ul>
-      </div>
     </div>
     <div class="footer-bottom">
       <span>© 2026 EcoRide Việt Nam · Thông tin tham chiếu, không phải giá cam kết tại cây xăng.</span>
-      <div class="legal">
-        <a href="#system" data-tab="system">Terms</a>
-        <a href="#system" data-tab="system">Privacy</a>
-        <a href="#system" data-tab="system">Disclaimer</a>
-      </div>
     </div>
   </div>
 </footer>
@@ -1126,7 +1103,15 @@ function setTab(name){
   const active=tabBtns.find(b=>b.dataset.tab===name);
   moveIndicator(active);
   $("tabs").classList.remove("mobile-open");
-  window.scrollTo({top:0,behavior:"smooth"});
+  /* Nhảy đúng tới panel đích, không cuộn về đầu trang hiện lại hero.
+     Home giữ top:0 (xem landing); các tab khác cuộn tới panel, trừ chiều cao nav sticky. */
+  if(name==="home"||!panel){
+    window.scrollTo({top:0,behavior:"smooth"});
+  }else{
+    const navH=document.querySelector(".nav").offsetHeight||0;
+    const y=panel.getBoundingClientRect().top+window.scrollY-navH-12;
+    window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+  }
   if(name==="market") drawChart(historyRows);
   if(name==="system") updateSystemPanel();
 }

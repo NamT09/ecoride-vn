@@ -16,7 +16,7 @@ Bản này redesign lại toàn bộ frontend của dự án (trước là FuelW
 |---|---|
 | motionsites.ai | Navbar ngang sticky + backdrop blur, badge pill cạnh tab link, CTA "Tính ngay →", hero với typographic split-gradient |
 | 60fps.design | Tab indicator trượt spring-easing, chart draw với drop-shadow glow, hover lift transform-only (GPU), filter pills (range switch), `prefers-reduced-motion` fallback |
-| footer.design | Footer 5 cột (Brand + Sản phẩm + Nguồn dữ liệu + Tài nguyên + Pháp lý) với tag badge, social row, bottom legal bar |
+| footer.design | Footer 3 cột (Brand + Sản phẩm + Nguồn dữ liệu) với tag badge, social row. Cột Tài nguyên + Pháp lý và thanh legal dưới cùng đã bỏ (link dẫn tới #system không có nội dung thật → gây lộ). |
 
 ## Kiến trúc đa tab (5 tab)
 
@@ -67,6 +67,12 @@ Bản này redesign lại toàn bộ frontend của dự án (trước là FuelW
 - History table: 40 rows (20 ngày × 2 loại xăng), cột delta có màu up/down.
 - Timeline: phát hiện đúng số kỳ đổi giá.
 - Không JS error trong app logic (fetch fail trong `file://` là expected → fallback demo).
+
+## Bản sửa #2 (sau phản hồi người dùng)
+
+1. **Bỏ 2 nhóm footer Tài nguyên + Pháp lý** (và thanh legal `Terms/Privacy/Disclaimer` dưới cùng): các link này đều trỏ tới `#system` nhưng không có nội dung Terms/Privacy/Methodology thật → bấm vào gây lộ (mở tab Hệ thống mà không thấy gì liên quan). Footer còn 3 cột: Brand + Sản phẩm + Nguồn dữ liệu; grid `1.6fr 1fr 1fr`.
+
+2. **Sửa điều hướng tab**: trước đây `setTab()` gọi `window.scrollTo({top:0})` sau khi đổi panel → trang cuộn về đầu, hiện lại hero ("khung trên cùng") thay vì nhảy tới nội dung panel đích. Giờ `setTab()` cuộn tới vị trí panel đích (trừ chiều cao nav sticky + 12px), chỉ tab **home** giữ `top:0` để xem landing. Áp dụng cho mọi phần tử `[data-tab]`: 5 nút tab, CTA "Tính ngay →" / "Bắt đầu tính tiền" / "Xem biểu đồ giá" / "Mở máy tính đầy đủ" / "Xem hướng dẫn cấu hình", footer links, socials. Verified headless: mỗi click active đúng panel + heading panel nhìn thấy trong viewport + scrollY > 0.
 
 ## Để revert brand về FuelWise
 
