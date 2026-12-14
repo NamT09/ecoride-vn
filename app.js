@@ -64,7 +64,7 @@ function setPrices(data, manual) {
   } else if (data.refresh_attempted) statusEl.textContent = "Đã kiểm tra và đồng bộ giá mới nhất.";
   else if (manual) statusEl.textContent = "Giá vừa được kiểm tra gần đây, đang dùng dữ liệu mới nhất.";
   else statusEl.textContent = "Đã tải giá tham chiếu mới nhất.";
-  $("notifyStatus").textContent = "Thông báo Telegram " + (data.notification_configured ? "đã được cấu hình." : "chưa được cấu hình trên máy chủ.");
+  $("notifyStatus").textContent = "Thông báo Gmail " + (data.notification_configured ? "đã được cấu hình." : "chưa được cấu hình trên máy chủ.");
 }
 async function load(forceRefresh = false) {
   refreshBtn.disabled = true;
@@ -129,7 +129,7 @@ async function loadHistory() {
     historyRows=data.history||[];renderStats(historyRows);drawChart(historyRows);
   }catch{ $("chart").innerHTML='<div class="chart-empty">Chưa thể tải lịch sử giá. Vui lòng thử lại sau.</div>'; }
 }
-fuelEl.addEventListener("change",renderCalculator);
+fuelEl.addEventListener("change",()=>{renderCalculator();const chip=unitEl.closest(".price-chip");if(chip){chip.classList.remove("pop");void chip.offsetWidth;chip.classList.add("pop");}});
 amountEl.addEventListener("input",()=>{formatAmountInput();renderCalculator();});
 litersEl.addEventListener("input",renderCalculator);
 $("moneyMode").addEventListener("click",()=>setMode("money"));

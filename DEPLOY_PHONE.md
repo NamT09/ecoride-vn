@@ -8,13 +8,12 @@
 6. Trong Environment Variables thêm:
    - `DATABASE_URL`
    - `CRON_SECRET`
-   - `TELEGRAM_BOT_TOKEN` (tùy chọn)
-   - `TELEGRAM_CHAT_ID` (tùy chọn)
+   - `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFY_EMAIL_TO` (tùy chọn, để nhận email khi giá đổi)
 7. Deploy.
 8. Mở `https://<ten-project>.vercel.app/api/health` để kiểm tra API và database.
 9. Mở `https://<ten-project>.vercel.app/api/prices?refresh=true` để khởi tạo/đồng bộ giá.
 10. Mở trang chính trên điện thoại; có thể chọn Add to Home Screen.
 
-Telegram: tạo bot bằng BotFather, nhấn Start trong cuộc trò chuyện với bot, lấy Chat ID và khai báo hai biến Telegram trên Vercel. Không đưa token hoặc connection string lên GitHub.
+Gmail: bật Xác minh 2 bước, tạo Mật khẩu ứng dụng tại myaccount.google.com/apppasswords, rồi khai báo `GMAIL_USER` và `GMAIL_APP_PASSWORD` trên Vercel. Không đưa mật khẩu hoặc connection string lên GitHub.
 
 Nếu dùng Vercel Cron, kiểm tra mục Cron Jobs và Function Logs trên Vercel. Tần suất Cron phụ thuộc gói Vercel.

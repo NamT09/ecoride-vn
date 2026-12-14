@@ -32,7 +32,13 @@
         <span class="live-pill"><i></i> Giá tham chiếu</span>
       </div>
       <label for="fuel">Loại xăng</label>
-      <select id="fuel" class="control"></select>
+      <div class="fuel-row">
+        <select id="fuel" class="control"></select>
+        <div class="price-chip" aria-live="polite">
+          <span class="price-chip-label">Giá tham chiếu</span>
+          <strong id="unitPrice">Đang tải…</strong>
+        </div>
+      </div>
 
       <div class="mode-switch" role="tablist" aria-label="Chế độ tính">
         <button id="moneyMode" class="mode-btn active" type="button" role="tab" aria-selected="true">Theo số tiền</button>
@@ -66,7 +72,6 @@
         </div>
       </div>
 
-      <div class="price-meta"><span>Giá tham chiếu / lít</span><strong id="unitPrice">Đang tải…</strong></div>
       <button id="refreshBtn" class="refresh-btn" type="button"><span>↻</span> Cập nhật giá mới nhất</button>
       <p id="status" class="status" role="status" aria-live="polite">Đang tải giá...</p>
       <p id="updatedAt" class="updated-at"></p>
@@ -100,11 +105,12 @@
     </section>
 
     <section class="panel notify-panel">
-      <div class="notify-icon">✉</div><div><p class="eyebrow">KHÔNG BỎ LỠ BIẾN ĐỘNG</p><h2>Nhận thông báo khi giá đổi</h2><p>Ứng dụng hỗ trợ gửi cảnh báo qua Telegram khi quản trị viên cấu hình Bot và Chat ID trên Vercel.</p><p class="notify-hint" id="notifyStatus">Thông báo Telegram chưa được cấu hình.</p></div>
+      <div class="notify-icon">✉</div><div><p class="eyebrow">KHÔNG BỎ LỠ BIẾN ĐỘNG</p><h2>Nhận thông báo khi giá đổi</h2><p>Ứng dụng gửi email qua Gmail mỗi khi giá xăng thay đổi, sau khi quản trị viên cấu hình tài khoản Gmail trên Vercel.</p><p class="notify-hint" id="notifyStatus">Thông báo Gmail chưa được cấu hình.</p></div>
     </section>
 
     <footer><span class="footer-brand">FUELWISE VIỆT NAM</span><span>Thông tin tham chiếu · Không phải giá cam kết tại cây xăng</span></footer>
   </main>
-  <script src="/app.js" defer></script>\n  <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
+  <script src="/app.js" defer></script>
+  <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
 </body>
 </html>

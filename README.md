@@ -1,6 +1,6 @@
 # FuelWise Việt Nam — Vietnam Fuel Calculator
 
-Ứng dụng web tính tiền xăng theo hai chiều, theo dõi lịch sử giá tham chiếu và tùy chọn nhận cảnh báo Telegram. Frontend tĩnh được phục vụ từ root; backend FastAPI chạy dưới `/api` trên Vercel.
+Ứng dụng web tính tiền xăng theo hai chiều, theo dõi lịch sử giá tham chiếu và tùy chọn nhận email cảnh báo qua Gmail. Frontend tĩnh được phục vụ từ root; backend FastAPI chạy dưới `/api` trên Vercel.
 
 ## Cấu trúc
 
@@ -24,7 +24,7 @@
 - Thống kê giá gần nhất và so sánh với kỳ trước.
 - Lưu 5 phép tính gần đây trên trình duyệt (localStorage).
 - Dark mode lưu theo thiết bị.
-- Cảnh báo Telegram tùy chọn khi giá được cập nhật và có thay đổi.
+- Email cảnh báo qua Gmail (tùy chọn) khi giá được cập nhật và có thay đổi.
 
 ## Vercel deployment
 
@@ -34,8 +34,9 @@ Environment Variables:
 
 - `DATABASE_URL`: PostgreSQL connection string.
 - `CRON_SECRET`: secret ngẫu nhiên dùng bảo vệ endpoint Cron.
-- `TELEGRAM_BOT_TOKEN`: token BotFather cấp (tùy chọn).
-- `TELEGRAM_CHAT_ID`: chat ID nhận cảnh báo (tùy chọn).
+- `GMAIL_USER`: địa chỉ Gmail dùng để gửi (tùy chọn).
+- `GMAIL_APP_PASSWORD`: mật khẩu ứng dụng 16 ký tự của Google (tùy chọn).
+- `NOTIFY_EMAIL_TO`: người nhận, cách nhau bằng dấu phẩy; bỏ trống thì gửi cho chính `GMAIL_USER` (tùy chọn).
 
 Không commit các secret lên GitHub.
 
@@ -52,18 +53,26 @@ Khi API chạy lần đầu, ứng dụng tự tạo bảng `fuel_prices`. Mỗi
 - `GET /api/history?code=E5_RON92&limit=100`
 - `GET /api/cron/update-prices` (Vercel Cron)
 - `POST /api/cron/update-prices` (kiểm tra thủ công)
+- `POST /api/cron/test-email` (gửi email thử, cần `CRON_SECRET`)
 
 `/api/history` trả bản ghi theo thứ tự thời gian tăng dần để biểu đồ vẽ chính xác. Nếu database trước đây chỉ có một vài kỳ giá, biểu đồ không thể tự tạo lại dữ liệu cũ chưa từng được lưu.
 
-## Telegram
+## Thông báo Gmail
 
-1. Tạo bot bằng BotFather và lấy token.
-2. Mở cuộc trò chuyện với bot, nhấn Start.
-3. Lấy Chat ID của cuộc trò chuyện (có thể dùng `getUpdates` của Telegram Bot API).
-4. Thêm `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID` vào Vercel Environment Variables.
-5. Redeploy.
+1. Bật **Xác minh 2 bước** cho tài khoản Google (Quản lý tài khoản Google → Bảo mật).
+2. Vào **Mật khẩu ứng dụng** (myaccount.google.com/apppasswords), tạo mật khẩu mới, đặt tên bất kỳ (ví dụ FuelWise) và sao chép dãy 16 ký tự.
+3. Thêm vào Vercel → Settings → Environment Variables: `GMAIL_USER` (địa chỉ Gmail), `GMAIL_APP_PASSWORD` (dãy 16 ký tự), và `NOTIFY_EMAIL_TO` nếu muốn gửi tới email khác hoặc nhiều email.
+4. Redeploy.
+5. Kiểm tra bằng email thử:
 
-Khi lần cập nhật mới có giá khác kỳ đã lưu trước đó, backend gửi một thông báo. Lỗi Telegram không làm hỏng việc lưu giá. Cấu hình hiện tại gửi tới một chat quản trị đã định trước, chưa phải hệ thống đăng ký nhiều người dùng.
+```bash
+curl -X POST https://<ten-project>.vercel.app/api/cron/test-email \
+  -H "Authorization: Bearer <CRON_SECRET>"
+```
+
+Kết quả `{"status":"sent",...}` nghĩa là Gmail hoạt động; email nằm trong hộp thư đến (hoặc Spam lần đầu).
+
+Khi lần cập nhật mới có giá khác kỳ đã lưu trước đó, backend gửi một email liệt kê các loại xăng đổi giá, mức tăng/giảm, thời điểm hiệu lực và link nguồn. Lỗi gửi email không làm hỏng việc lưu giá. Gmail cá nhân giới hạn khoảng 500 email mỗi ngày, đủ cho mục đích này. Cấu hình hiện tại gửi tới danh sách người nhận do quản trị viên khai báo, chưa phải hệ thống để người dùng tự đăng ký.
 
 ## Cron
 
@@ -71,4 +80,4 @@ Khi lần cập nhật mới có giá khác kỳ đã lưu trước đó, backen
 
 ## Lưu ý
 
-Giá hiển thị là giá tham chiếu theo thông báo nguồn, không cam kết giá bán tại từng cửa hàng. Không đưa `.env`, token Telegram, `DATABASE_URL` hoặc `CRON_SECRET` lên GitHub.
+Giá hiển thị là giá tham chiếu theo thông báo nguồn, không cam kết giá bán tại từng cửa hàng. Không đưa `.env`, mật khẩu ứng dụng Gmail, `DATABASE_URL` hoặc `CRON_SECRET` lên GitHub.

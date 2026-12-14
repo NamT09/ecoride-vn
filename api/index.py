@@ -1,6 +1,11 @@
 import os
 import re
+import smtplib
+import ssl
 from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
+from email.utils import formataddr
+from html import escape
 from urllib.parse import urljoin
 
 import requests
@@ -168,31 +173,97 @@ def discover_latest_announcement():
     return sorted(candidates, key=title_key, reverse=True)[0]  # newest first -> (title, url)
 
 
-def send_telegram_price_change(changes, effective_at, source_url):
-    """Send one alert to the configured Telegram chat. Missing config is a no-op."""
-    token = os.getenv("TELEGRAM_BOT_TOKEN")
-    chat_id = os.getenv("TELEGRAM_CHAT_ID")
-    if not token or not chat_id or not changes:
-        return {"configured": bool(token and chat_id), "sent": False}
-    lines = ["⛽ GIÁ XĂNG VỪA THAY ĐỔI", ""]
+def _mail_config():
+    """Gmail settings from environment variables, or None when not configured.
+
+    GMAIL_USER          the Gmail address that sends the mail
+    GMAIL_APP_PASSWORD  a 16-character Google "App password" (NOT the normal account password)
+    NOTIFY_EMAIL_TO     optional, one or more recipients separated by comma/space (default: GMAIL_USER)
+    """
+    user = (os.getenv("GMAIL_USER") or "").strip()
+    password = re.sub(r"\s+", "", os.getenv("GMAIL_APP_PASSWORD") or "")
+    raw_to = os.getenv("NOTIFY_EMAIL_TO") or user
+    recipients = [x for x in re.split(r"[,;\s]+", raw_to) if x]
+    if not user or not password or not recipients:
+        return None
+    return {"user": user, "password": password, "recipients": recipients}
+
+
+def notification_configured() -> bool:
+    return _mail_config() is not None
+
+
+def _send_email(subject: str, text_body: str, html_body: str):
+    cfg = _mail_config()
+    if cfg is None:
+        return {"configured": False, "sent": False}
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = formataddr(("FuelWise Việt Nam", cfg["user"]))
+    msg["To"] = ", ".join(cfg["recipients"])
+    msg.set_content(text_body)
+    msg.add_alternative(html_body, subtype="html")
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15, context=ssl.create_default_context()) as smtp:
+        smtp.login(cfg["user"], cfg["password"])
+        smtp.send_message(msg)
+    return {"configured": True, "sent": True, "recipients": len(cfg["recipients"])}
+
+
+def _fmt_vnd(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def _fmt_time(iso: str) -> str:
+    try:
+        return datetime.fromisoformat(iso).strftime("%H:%M %d/%m/%Y")
+    except Exception:
+        return iso
+
+
+def send_email_price_change(changes, effective_at, source_url):
+    """Email one alert listing every fuel whose price changed. Missing config is a no-op."""
+    if not changes or not notification_configured():
+        return {"configured": notification_configured(), "sent": False}
+
+    when = _fmt_time(effective_at)
+    text_lines = ["GIÁ XĂNG VỪA THAY ĐỔI", ""]
+    rows_html = ""
     for item in changes:
         delta = item["new"] - item["old"]
         direction = "tăng" if delta > 0 else "giảm"
-        fmt = lambda n: f"{n:,}".replace(",", ".")
-        lines.append(
-            f'{item["name"]}: {fmt(item["new"])} đ/lít '
-            f'({direction} {fmt(abs(delta))} đ/lít)'
+        color = "#d16a55" if delta > 0 else "#22977a"
+        text_lines.append(
+            f'{item["name"]}: {_fmt_vnd(item["new"])} đ/lít ({direction} {_fmt_vnd(abs(delta))} đ/lít, kỳ trước {_fmt_vnd(item["old"])} đ/lít)'
         )
-    lines.extend(["", f"Hiệu lực: {effective_at}", f"Nguồn: {source_url}"])
-    response = requests.post(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        json={"chat_id": chat_id, "text": "\n".join(lines), "disable_web_page_preview": True},
-        timeout=REQUEST_TIMEOUT,
+        rows_html += (
+            f'<tr><td style="padding:10px 14px;border-bottom:1px solid #e6ebf3">{escape(item["name"])}</td>'
+            f'<td style="padding:10px 14px;border-bottom:1px solid #e6ebf3;text-align:right"><b>{_fmt_vnd(item["new"])} đ/lít</b></td>'
+            f'<td style="padding:10px 14px;border-bottom:1px solid #e6ebf3;text-align:right;color:{color}">{direction} {_fmt_vnd(abs(delta))} đ</td></tr>'
+        )
+    text_lines += ["", f"Hiệu lực: {when}", f"Nguồn: {source_url}", "", "Giá tham chiếu theo thông báo Bộ Công Thương, có thể khác giá bán thực tế tại cây xăng."]
+    html_body = (
+        '<div style="font-family:Arial,sans-serif;max-width:520px;color:#15213a">'
+        '<h2 style="margin:0 0 12px">⛽ Giá xăng vừa thay đổi</h2>'
+        f'<table style="border-collapse:collapse;width:100%;font-size:14px">{rows_html}</table>'
+        f'<p style="font-size:13px;margin:14px 0 4px">Hiệu lực từ <b>{escape(when)}</b></p>'
+        f'<p style="font-size:13px;margin:0"><a href="{escape(source_url, quote=True)}">Xem thông báo của Bộ Công Thương</a></p>'
+        '<p style="font-size:11px;color:#78849a;margin-top:16px">Giá tham chiếu, có thể khác giá bán thực tế tại cây xăng. — FuelWise Việt Nam</p>'
+        '</div>'
     )
-    response.raise_for_status()
-    if not response.json().get("ok"):
-        raise RuntimeError("Telegram API rejected the notification")
-    return {"configured": True, "sent": True}
+    first = changes[0]
+    subject = f'⛽ Giá xăng thay đổi: {first["name"]} {_fmt_vnd(first["new"])} đ/lít'
+    if len(changes) > 1:
+        subject += f' (+{len(changes) - 1} loại khác)'
+    return _send_email(subject, "\n".join(text_lines), html_body)
+
+
+def send_test_email():
+    return _send_email(
+        "FuelWise Việt Nam: email thử nghiệm",
+        "Gmail đã được cấu hình đúng. Khi giá xăng thay đổi, bạn sẽ nhận email như thế này.",
+        '<div style="font-family:Arial,sans-serif"><h3>✅ Gmail đã được cấu hình đúng</h3>'
+        '<p>Khi giá xăng thay đổi, bạn sẽ nhận email như thế này.</p></div>',
+    )
 
 
 def collect_prices():
@@ -244,11 +315,11 @@ def collect_prices():
             """, (code, name, price, effective, SOURCE_NAME, source_url, now))
         con.commit()
 
-    notification = {"configured": bool(os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_CHAT_ID")), "sent": False}
+    notification = {"configured": notification_configured(), "sent": False}
     notification_error = None
     if changes:
         try:
-            notification = send_telegram_price_change(changes, effective, source_url)
+            notification = send_email_price_change(changes, effective, source_url)
         except Exception as exc:
             notification_error = str(exc)
 
@@ -375,7 +446,7 @@ def prices(refresh: bool = Query(False)):
         "refresh_attempted": refresh_attempted,
         "refresh_error": refresh_error,
         "last_checked": get_last_checked(),
-        "notification_configured": bool(os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_CHAT_ID")),
+        "notification_configured": notification_configured(),
     }
 
 
@@ -465,3 +536,29 @@ def cron_update_prices_post(
 ):
     # POST remains available for manual testing.
     return _update_prices(authorization, x_cron_secret)
+
+
+def _test_email(authorization: str | None, x_cron_secret: str | None):
+    check_cron_secret(authorization, x_cron_secret)
+    if not notification_configured():
+        raise HTTPException(status_code=400, detail="Gmail chưa được cấu hình: cần GMAIL_USER và GMAIL_APP_PASSWORD")
+    try:
+        return {"status": "sent", **send_test_email()}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Gửi email thất bại: {e}")
+
+
+@app.get("/api/cron/test-email")
+def test_email_get(
+    authorization: str | None = Header(default=None),
+    x_cron_secret: str | None = Header(default=None),
+):
+    return _test_email(authorization, x_cron_secret)
+
+
+@app.post("/api/cron/test-email")
+def test_email_post(
+    authorization: str | None = Header(default=None),
+    x_cron_secret: str | None = Header(default=None),
+):
+    return _test_email(authorization, x_cron_secret)
