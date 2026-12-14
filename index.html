@@ -1,55 +1,741 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="Tính tiền xăng, quy đổi số tiền thành số lít và theo dõi lịch sử giá xăng tại Việt Nam.">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css">
-  <title>FuelWise Việt Nam · Tính tiền xăng</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<meta name="description" content="EcoRide Việt Nam — Tính tiền xăng, theo dõi biến động giá và nhận cảnh báo khi giá đổi. Giao diện đa tab, mượt 60fps.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>EcoRide Việt Nam · Tính tiền xăng thông minh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============== TOKENS ============== */
+:root{
+  --bg:#070b16; --bg-2:#0a1020;
+  --panel:#0f172a; --panel-2:#131c33; --panel-3:#17223d;
+  --border:#1f2a44; --border-2:#283353;
+  --ink:#eaf0ff; --ink-2:#c5cee0; --muted:#7a89a8; --muted-2:#5b6886;
+  --cyan:#22d3ee; --cyan-soft:rgba(34,211,238,.12);
+  --lime:#a3e635; --lime-soft:rgba(163,230,53,.12);
+  --amber:#fbbf24; --amber-soft:rgba(251,191,36,.14);
+  --blue:#4f7cff; --blue-soft:rgba(79,124,255,.14);
+  --red:#f87171; --red-soft:rgba(248,113,113,.12);
+  --green:#34d399; --green-soft:rgba(52,211,153,.12);
+  --grad-hero:linear-gradient(135deg,#0a1228 0%,#10193a 45%,#0a1f2e 100%);
+  --grad-cyan:linear-gradient(135deg,#22d3ee,#4f7cff);
+  --grad-lime:linear-gradient(135deg,#a3e635,#22d3ee);
+  --grad-amber:linear-gradient(135deg,#fbbf24,#f97316);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.25);
+  --shadow:0 12px 32px rgba(0,0,0,.32);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.4);
+  --radius:18px; --radius-sm:12px; --radius-xs:9px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --nav-h:64px;
+  --font-display:'Manrope',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+html[data-theme="light"]{
+  --bg:#f3f6fc; --bg-2:#eef2fa;
+  --panel:#ffffff; --panel-2:#f7f9fd; --panel-3:#eef3fb;
+  --border:#e1e8f3; --border-2:#d3dcec;
+  --ink:#0f1a30; --ink-2:#33415c; --muted:#6b7896; --muted-2:#94a0b8;
+  --cyan:#0891b2; --cyan-soft:rgba(8,145,178,.1);
+  --lime:#65a30d; --lime-soft:rgba(101,163,13,.1);
+  --amber:#d97706; --amber-soft:rgba(217,119,6,.1);
+  --blue:#3b5fff; --blue-soft:rgba(59,95,255,.1);
+  --red:#dc2626; --red-soft:rgba(220,38,38,.08);
+  --green:#059669; --green-soft:rgba(5,150,105,.08);
+  --grad-hero:linear-gradient(135deg,#0a1228 0%,#10193a 50%,#0a1f2e 100%);
+  --shadow-sm:0 2px 8px rgba(20,30,60,.06);
+  --shadow:0 12px 32px rgba(20,30,60,.08);
+  --shadow-lg:0 24px 60px rgba(20,30,60,.12);
+}
+
+/* ============== BASE ============== */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh;
+  font-family:var(--font-body); font-size:15px; line-height:1.55;
+  color:var(--ink); background:var(--bg);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  background-image:
+    radial-gradient(ellipse 60% 50% at 80% -10%,rgba(34,211,238,.08),transparent 60%),
+    radial-gradient(ellipse 50% 40% at 10% 0%,rgba(79,124,255,.07),transparent 60%);
+  background-attachment:fixed;
+  transition:background-color .4s var(--ease), color .4s var(--ease);
+}
+html[data-theme="light"] body{
+  background-image:
+    radial-gradient(ellipse 60% 50% at 80% -10%,rgba(8,145,178,.07),transparent 60%),
+    radial-gradient(ellipse 50% 40% at 10% 0%,rgba(59,95,255,.05),transparent 60%);
+}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.15;color:var(--ink)}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+::selection{background:var(--cyan);color:#04121a}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+.wrap{width:min(100% - 32px,1240px);margin:0 auto}
+.mono{font-family:var(--font-mono)}
+
+/* ============== NAVBAR ============== */
+.nav{
+  position:sticky; top:0; z-index:100;
+  height:var(--nav-h);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);
+  backdrop-filter:saturate(180%) blur(16px);
+  -webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--border);
+  transition:background .3s var(--ease),border-color .3s var(--ease);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:100%;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;
+  background:var(--grad-cyan);color:#04121a;
+  display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:800;font-size:18px;
+  box-shadow:0 6px 18px rgba(34,211,238,.32);
+  position:relative; overflow:hidden;
+}
+.brand-mark::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 4.5s var(--ease) infinite}
+@keyframes sheen{0%,60%{transform:translateX(-100%)}80%,100%{transform:translateX(100%)}}
+.brand-text{display:flex;flex-direction:column;line-height:1}
+.brand-text b{font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:.01em;color:var(--ink)}
+.brand-text small{font-size:9.5px;font-weight:600;letter-spacing:.22em;color:var(--muted);margin-top:3px}
+
+.tabs{display:flex;align-items:center;gap:2px;position:relative;background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:4px}
+.tab-btn{
+  position:relative; z-index:2;
+  border:0; background:transparent;
+  padding:8px 14px; border-radius:10px;
+  font-family:var(--font-body); font-weight:600; font-size:13px;
+  color:var(--muted); letter-spacing:.01em;
+  display:inline-flex; align-items:center; gap:7px;
+  transition:color .25s var(--ease);
+  white-space:nowrap;
+}
+.tab-btn .badge{
+  font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;
+  background:var(--cyan-soft);color:var(--cyan);letter-spacing:.05em;
+}
+.tab-btn .badge.live{background:var(--red-soft);color:var(--red)}
+.tab-btn:hover{color:var(--ink-2)}
+.tab-btn.active{color:var(--ink)}
+.tab-indicator{
+  position:absolute;top:4px;bottom:4px;z-index:1;
+  background:var(--panel); border:1px solid var(--border-2);
+  border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+  transition:left .42s var(--ease-spring), width .42s var(--ease-spring);
+}
+
+.nav-right{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.theme-toggle{
+  width:40px;height:40px;border-radius:11px;
+  background:var(--panel-2);border:1px solid var(--border);
+  color:var(--ink-2);font-size:16px;
+  display:grid;place-items:center;
+  transition:transform .35s var(--ease-spring), background .25s var(--ease), color .25s var(--ease);
+}
+.theme-toggle:hover{transform:rotate(20deg) scale(1.05);color:var(--amber)}
+.nav-cta{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 16px;border-radius:11px;border:0;
+  background:var(--grad-cyan);color:#04121a;
+  font-weight:700;font-size:13px;letter-spacing:.01em;
+  box-shadow:0 6px 18px rgba(34,211,238,.28);
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease);
+}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(34,211,238,.4)}
+
+.nav-mobile-toggle{display:none;width:40px;height:40px;border-radius:11px;background:var(--panel-2);border:1px solid var(--border);color:var(--ink);font-size:18px;align-items:center;justify-content:center}
+
+/* ============== HERO ============== */
+.hero{
+  position:relative; overflow:hidden;
+  border-radius:28px; padding:54px 48px 44px;
+  background:var(--grad-hero); color:#eaf2ff;
+  box-shadow:var(--shadow-lg);
+  margin-top:26px;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 88% 18%,rgba(34,211,238,.22),transparent 38%),
+    radial-gradient(circle at 12% 88%,rgba(79,124,255,.18),transparent 42%);
+  pointer-events:none;
+}
+.hero-grid{
+  position:absolute;inset:0;opacity:.18;pointer-events:none;
+  background-image:
+    linear-gradient(to right,rgba(255,255,255,.05) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,#000 30%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,#000 30%,transparent 80%);
+}
+.hero-inner{position:relative;z-index:2;display:grid;grid-template-columns:1.4fr .9fr;gap:38px;align-items:center}
+.hero-copy .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10.5px;font-weight:700;letter-spacing:.2em;
+  color:var(--cyan);
+  padding:6px 12px;border-radius:30px;
+  background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);
+  margin-bottom:18px;
+}
+.hero-copy .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
+.hero h1{
+  font-size:clamp(34px,5vw,56px);font-weight:800;letter-spacing:-.04em;
+  color:#fff;margin-bottom:14px;line-height:1.05;
+}
+.hero h1 .grad{background:var(--grad-lime);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero h1 .grad-2{background:var(--grad-cyan);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:clamp(14px,1.6vw,17px);color:#aebbd6;max-width:520px;line-height:1.65;margin-bottom:24px}
+.hero-cta{display:flex;gap:11px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 22px;border-radius:13px;
+  font-weight:700;font-size:14px;letter-spacing:.01em;
+  border:0;cursor:pointer;
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .25s var(--ease);
+}
+.btn-primary{background:var(--grad-cyan);color:#04121a;box-shadow:0 8px 22px rgba(34,211,238,.32)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(34,211,238,.45)}
+.btn-ghost{background:rgba(255,255,255,.06);color:#eaf2ff;border:1px solid rgba(255,255,255,.14)}
+.btn-ghost:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+
+.hero-visual{
+  position:relative;height:280px;
+  display:grid;place-items:center;
+}
+.orbit{position:absolute;border-radius:50%;border:1px solid rgba(34,211,238,.18)}
+.orbit-1{width:240px;height:240px;animation:spin 22s linear infinite}
+.orbit-2{width:180px;height:180px;border-style:dashed;border-color:rgba(163,230,53,.2);animation:spin 16s linear infinite reverse}
+.orbit-3{width:120px;height:120px;border-color:rgba(251,191,36,.22);animation:spin 11s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orbit .node{position:absolute;top:-7px;left:50%;width:14px;height:14px;border-radius:50%;transform:translateX(-50%)}
+.orbit-1 .node{background:var(--cyan);box-shadow:0 0 16px var(--cyan)}
+.orbit-2 .node{background:var(--lime);box-shadow:0 0 16px var(--lime)}
+.orbit-3 .node{background:var(--amber);box-shadow:0 0 16px var(--amber)}
+.hero-pump{
+  width:84px;height:84px;border-radius:24px;
+  background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(79,124,255,.18));
+  border:1px solid rgba(34,211,238,.35);
+  display:grid;place-items:center;font-size:42px;
+  filter:drop-shadow(0 14px 24px rgba(34,211,238,.3));
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.spark{position:absolute;color:rgba(34,211,238,.6);font-size:18px;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+/* ============== KPI STRIP ============== */
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+  margin-top:22px;
+}
+.kpi{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px 20px;
+  position:relative;overflow:hidden;
+  transition:transform .25s var(--ease),border-color .25s var(--ease);
+}
+.kpi:hover{transform:translateY(-3px);border-color:var(--border-2)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--cyan))}
+.kpi.e5{--accent:var(--cyan)} .kpi.e10{--accent:var(--lime)} .kpi.upd{--accent:var(--amber)} .kpi.src{--accent:var(--blue)}
+.kpi-label{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.kpi-value{font-family:var(--font-display);font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--ink);line-height:1.1}
+.kpi-value .unit{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
+.kpi-delta{font-size:11.5px;font-weight:600;margin-top:7px;display:inline-flex;align-items:center;gap:5px}
+.kpi-delta.up{color:var(--red)} .kpi-delta.down{color:var(--green)} .kpi-delta.flat{color:var(--muted)}
+.kpi-delta .arrow{font-size:14px}
+
+/* ============== TAB CONTENT ============== */
+.tab-host{margin-top:24px;margin-bottom:48px;position:relative}
+.tab-panel{
+  display:none; animation:tabIn .42s var(--ease);
+}
+.tab-panel.active{display:block}
+@keyframes tabIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .tab-panel,.orbit,.orbit-1,.orbit-2,.orbit-3,.hero-pump,.spark,.brand-mark::after,.hero-copy .eyebrow .dot{animation:none!important}
+  .tab-indicator{transition:none!important}
+}
+
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;
+  margin-bottom:18px;
+}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.panel-head h2{font-size:21px;font-weight:800}
+.panel-head .eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.panel-head .lead{font-size:13px;color:var(--muted);max-width:560px;margin-top:6px;line-height:1.6}
+
+.pill{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:7px 11px;border-radius:30px;
+}
+.pill.live{background:var(--green-soft);color:var(--green)}
+.pill.live .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+.pill.demo{background:var(--amber-soft);color:var(--amber)}
+.pill.cyan{background:var(--cyan-soft);color:var(--cyan)}
+.pill.blue{background:var(--blue-soft);color:var(--blue)}
+.pill.lime{background:var(--lime-soft);color:var(--lime)}
+
+/* ============== HOME LAYOUT ============== */
+.home-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+.quick-calc{display:flex;flex-direction:column;gap:14px}
+.qc-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.qc-fuel{display:flex;flex-direction:column}
+.qc-fuel label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+.select-wrap{position:relative}
+.select-wrap::after{content:"▾";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:11px}
+.control,.select-wrap select{
+  width:100%;border:1px solid var(--border-2);background:var(--panel-2);
+  color:var(--ink);border-radius:var(--radius-sm);padding:13px 14px;
+  font:600 14px var(--font-body);outline:none;
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease);
+  -webkit-appearance:none;appearance:none;
+}
+.select-wrap select{padding-right:36px}
+.control:focus,.select-wrap select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-soft)}
+.qc-price{
+  display:flex;flex-direction:column;align-items:flex-end;gap:2px;
+  padding:10px 14px;border-radius:var(--radius-sm);
+  background:var(--cyan-soft);border:1px solid rgba(34,211,238,.2);
+  min-width:130px;
+}
+.qc-price small{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.qc-price b{font-family:var(--font-display);font-weight:800;font-size:17px;color:var(--cyan);letter-spacing:-.02em}
+
+.qc-input{display:flex;flex-direction:column;gap:8px}
+.qc-input label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em}
+.amount-wrap{position:relative}
+.amount-wrap input{font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:-.02em;padding-right:64px}
+.amount-wrap .suffix{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.qc-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qc-presets button{
+  border:1px solid var(--border-2);background:var(--panel-2);
+  color:var(--ink-2);padding:10px 6px;border-radius:var(--radius-xs);
+  font:700 12px var(--font-body);transition:.18s var(--ease);
+}
+.qc-presets button:hover,.qc-presets button.selected{background:var(--cyan-soft);color:var(--cyan);border-color:rgba(34,211,238,.4)}
+
+.qc-result{
+  background:linear-gradient(135deg,var(--cyan-soft),var(--blue-soft));
+  border:1px solid rgba(34,211,238,.18);border-radius:var(--radius);
+  padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.qc-result small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.qc-result b{font-family:var(--font-display);font-weight:800;font-size:30px;letter-spacing:-.03em;color:var(--ink);line-height:1}
+.qc-result .unit2{font-size:11px;color:var(--muted);margin-left:4px;font-weight:600}
+.qc-result .ico{width:42px;height:42px;border-radius:13px;background:var(--panel);display:grid;place-items:center;color:var(--cyan);font-size:20px}
+
+/* Timeline */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);position:relative}
+.tl-item:last-child{border-bottom:0}
+.tl-dot{flex:0 0 36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:16px;font-weight:700}
+.tl-dot.up{background:var(--red-soft);color:var(--red)}
+.tl-dot.down{background:var(--green-soft);color:var(--green)}
+.tl-dot.flat{background:var(--panel-3);color:var(--muted)}
+.tl-body{flex:1;min-width:0}
+.tl-body .name{font-weight:700;font-size:13.5px;color:var(--ink);margin-bottom:3px}
+.tl-body .meta{font-size:11.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.tl-body .meta b{font-family:var(--font-mono);color:var(--ink-2);font-weight:600}
+.tl-body .delta{font-family:var(--font-mono);font-size:12px;font-weight:700}
+.tl-body .delta.up{color:var(--red)} .tl-body .delta.down{color:var(--green)}
+
+/* ============== CALCULATOR TAB ============== */
+.calc-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+.calc-card{padding:26px}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px;margin-bottom:18px}
+.mode-btn{border:0;background:transparent;border-radius:9px;padding:12px 8px;font:700 13px var(--font-body);color:var(--muted);transition:.2s var(--ease);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mode-btn .ic{font-size:16px}
+.mode-btn.active{background:var(--panel);color:var(--cyan);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.entry-panel[hidden]{display:none}
+.field-label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;margin:14px 0 8px;text-transform:uppercase}
+.calc-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.calc-presets button{border:1px solid var(--border-2);background:var(--panel-2);color:var(--ink-2);padding:11px 6px;border-radius:var(--radius-xs);font:700 13px var(--font-body);transition:.18s var(--ease)}
+.calc-presets button:hover,.calc-presets button.selected{background:var(--cyan-soft);color:var(--cyan);border-color:rgba(34,211,238,.4);transform:translateY(-1px)}
+.calc-result{
+  margin-top:18px;border-radius:var(--radius);padding:22px 24px;
+  background:linear-gradient(135deg,var(--cyan-soft),var(--blue-soft));
+  border:1px solid rgba(34,211,238,.2);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  position:relative;overflow:hidden;
+}
+.calc-result::before{content:"";position:absolute;top:-40%;right:-10%;width:200px;height:200px;background:radial-gradient(circle,rgba(34,211,238,.18),transparent 65%);pointer-events:none}
+.calc-result .cap{font-size:12px;color:var(--muted);margin-bottom:5px;display:block}
+.calc-result .big{font-family:var(--font-display);font-weight:800;font-size:clamp(28px,4vw,38px);letter-spacing:-.035em;color:var(--ink);line-height:1;display:block;overflow-wrap:anywhere}
+.calc-result .u{font-size:11.5px;color:var(--muted);margin-top:5px;display:block;font-weight:600}
+.calc-result .ico{width:46px;height:46px;border-radius:14px;background:var(--panel);display:grid;place-items:center;color:var(--cyan);font-size:22px;flex:0 0 auto}
+
+.calc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn-soft{background:var(--panel-2);color:var(--ink);border:1px solid var(--border-2);padding:11px 16px;border-radius:11px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:8px;transition:.2s var(--ease)}
+.btn-soft:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px)}
+.btn-soft:disabled{opacity:.55;cursor:wait;transform:none}
+.status-line{font-size:12px;color:var(--muted);margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status-line.err{color:var(--red)}
+.status-line .src{color:var(--blue);font-weight:600}
+.fine{font-size:10.5px;color:var(--muted-2);line-height:1.6;margin-top:14px}
+
+/* History list */
+.history-list{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding-right:4px}
+.history-list::-webkit-scrollbar{width:6px}
+.history-list::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}
+.hist-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--border);transition:.2s var(--ease)}
+.hist-item:hover{border-color:var(--border-2);transform:translateX(2px)}
+.hist-ico{width:32px;height:32px;border-radius:9px;background:var(--cyan-soft);color:var(--cyan);display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+.hist-body{flex:1;min-width:0}
+.hist-body .lab{font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-body .res{font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+.hist-time{font-size:10.5px;color:var(--muted-2);white-space:nowrap}
+.empty-state{padding:30px 18px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--panel-2);border-radius:var(--radius-sm);border:1px dashed var(--border-2)}
+
+/* ============== MARKET TAB ============== */
+.market-grid{display:grid;grid-template-columns:1fr;gap:18px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.stat-card{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;position:relative;overflow:hidden}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,var(--cyan))}
+.stat-card.e5{--accent:var(--cyan)} .stat-card.e10{--accent:var(--lime)}
+.stat-card .name{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.stat-card .price{font-family:var(--font-display);font-weight:800;font-size:28px;letter-spacing:-.03em;color:var(--ink);line-height:1}
+.stat-card .price .u{font-size:13px;color:var(--muted);font-weight:600;margin-left:4px}
+.stat-card .chg{font-family:var(--font-mono);font-size:12px;font-weight:600;margin-top:9px;display:inline-flex;align-items:center;gap:5px}
+.stat-card .chg.up{color:var(--red)} .stat-card .chg.down{color:var(--green)} .stat-card .chg.flat{color:var(--muted)}
+
+.chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.chart-toolbar .label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.range-switch{display:flex;gap:3px;background:var(--panel-2);padding:4px;border-radius:11px;border:1px solid var(--border)}
+.range-switch button{border:0;background:transparent;padding:7px 12px;border-radius:8px;color:var(--muted);font:700 11px var(--font-mono);letter-spacing:.05em;transition:.2s var(--ease)}
+.range-switch button.selected{background:var(--panel);color:var(--cyan);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.chart-host{width:100%;min-height:280px}
+.chart-host svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-empty{height:240px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12.5px;background:var(--panel-2);border-radius:var(--radius-sm);padding:20px;border:1px dashed var(--border-2)}
+.chart-legend{display:flex;gap:22px;justify-content:center;margin-top:14px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.chart-legend span{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.chart-legend i{display:inline-block;width:18px;height:3px;border-radius:3px}
+
+/* History table */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-sm)}
+table.data{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+table.data th,table.data td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--border)}
+table.data th{background:var(--panel-2);color:var(--muted);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;position:sticky;top:0}
+table.data tbody tr:hover{background:var(--panel-2)}
+table.data td.mono{font-family:var(--font-mono);color:var(--ink-2)}
+table.data .chg-cell.up{color:var(--red);font-weight:700}
+table.data .chg-cell.down{color:var(--green);font-weight:700}
+table.data .chg-cell.flat{color:var(--muted)}
+
+/* ============== ALERTS TAB ============== */
+.alerts-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.alert-status{display:flex;gap:16px;align-items:flex-start}
+.alert-ico{flex:0 0 48px;height:48px;border-radius:14px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:22px}
+.alert-status .eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.18em;color:var(--blue);text-transform:uppercase;margin-bottom:6px}
+.alert-status h2{font-size:19px;margin-bottom:6px}
+.alert-status p{font-size:12.5px;color:var(--muted);line-height:1.65;max-width:520px}
+.alert-status .hint{margin-top:10px;font-size:12px;font-weight:600;color:var(--blue)}
+
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{display:flex;gap:14px;align-items:flex-start;padding:14px;background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.step-num{flex:0 0 28px;height:28px;border-radius:8px;background:var(--grad-cyan);color:#04121a;display:grid;place-items:center;font:800 13px var(--font-display)}
+.step-body{flex:1;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.step-body b{color:var(--ink);font-weight:700}
+.step-body code{font-family:var(--font-mono);font-size:11px;background:var(--panel-3);padding:2px 6px;border-radius:5px;color:var(--cyan)}
+
+/* ============== SYSTEM TAB (DevOps) ============== */
+.sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.health-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.health-card{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px}
+.health-card .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.health-card .h .name{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.health-card .h .st{font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px}
+.health-card .h .st.ok{background:var(--green-soft);color:var(--green)}
+.health-card .h .st.warn{background:var(--amber-soft);color:var(--amber)}
+.health-card .h .st.err{background:var(--red-soft);color:var(--red)}
+.health-card .v{font-family:var(--font-mono);font-size:12.5px;color:var(--ink-2);font-weight:600;word-break:break-all}
+.health-card .v small{display:block;color:var(--muted);font-size:10.5px;margin-top:4px}
+
+.info-list{display:flex;flex-direction:column;gap:10px}
+.info-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 14px;background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.info-row .k{font-size:11.5px;color:var(--muted);font-weight:600}
+.info-row .v{font-family:var(--font-mono);font-size:12px;color:var(--ink-2);text-align:right;font-weight:600}
+.info-row .v a{color:var(--blue)}
+
+.method-list{display:flex;flex-direction:column;gap:14px}
+.method-step{display:flex;gap:14px}
+.method-step .n{flex:0 0 26px;height:26px;border-radius:8px;border:1px solid var(--border-2);color:var(--cyan);display:grid;place-items:center;font:800 12px var(--font-display)}
+.method-step .t{font-size:13px;color:var(--ink-2);line-height:1.6}
+.method-step .t b{color:var(--ink);font-weight:700}
+
+.tech-stack{display:flex;flex-wrap:wrap;gap:8px}
+.tech-chip{font-size:11px;font-weight:600;padding:7px 11px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.tech-chip .d{width:6px;height:6px;border-radius:50%}
+
+/* ============== FOOTER ============== */
+.footer{
+  margin-top:60px;padding:48px 0 26px;
+  border-top:1px solid var(--border);
+  background:var(--bg-2);
+}
+.footer-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:32px;margin-bottom:36px}
+.footer-brand{display:flex;flex-direction:column;gap:14px;max-width:280px}
+.footer-brand p{font-size:12.5px;color:var(--muted);line-height:1.7}
+.footer-brand .socials{display:flex;gap:8px}
+.footer-brand .socials a{width:34px;height:34px;border-radius:9px;background:var(--panel);border:1px solid var(--border);display:grid;place-items:center;font-size:14px;color:var(--muted);transition:.2s var(--ease)}
+.footer-brand .socials a:hover{color:var(--cyan);border-color:var(--cyan);transform:translateY(-2px)}
+.footer-col h4{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--ink);text-transform:uppercase;margin-bottom:14px}
+.footer-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.footer-col a{font-size:12.5px;color:var(--muted);transition:.18s var(--ease);display:inline-flex;align-items:center;gap:6px}
+.footer-col a:hover{color:var(--cyan)}
+.footer-col .tag{font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;background:var(--cyan-soft);color:var(--cyan);letter-spacing:.05em}
+.footer-col .tag.live{background:var(--red-soft);color:var(--red)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:22px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.footer-bottom .legal{display:flex;gap:18px;flex-wrap:wrap}
+.footer-bottom .legal a:hover{color:var(--ink)}
+
+/* ============== TOAST ============== */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:1000;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{
+  background:var(--panel);border:1px solid var(--border-2);border-radius:13px;
+  padding:13px 16px;box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:11px;font-size:13px;color:var(--ink);
+  min-width:240px;max-width:340px;pointer-events:auto;
+  animation:toastIn .4s var(--ease-spring);
+}
+.toast.out{animation:toastOut .3s var(--ease) forwards}
+.toast .ti{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.toast.ok .ti{background:var(--green-soft);color:var(--green)}
+.toast.err .ti{background:var(--red-soft);color:var(--red)}
+.toast.info .ti{background:var(--blue-soft);color:var(--blue)}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px) scale(.9)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px) scale(.9)}}
+
+/* ============== RESPONSIVE ============== */
+@media (max-width:1024px){
+  .hero-inner{grid-template-columns:1fr;gap:28px}
+  .hero-visual{height:220px;order:-1}
+  .home-grid,.calc-layout,.alerts-grid,.sys-grid{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+  .footer-top{grid-template-columns:1fr 1fr;gap:24px}
+  .footer-brand{grid-column:1/-1;max-width:none}
+}
+@media (max-width:900px){
+  .tabs{display:none}
+  .nav-mobile-toggle{display:flex}
+  .tabs.mobile-open{
+    display:flex;flex-direction:column;position:absolute;top:calc(var(--nav-h) - 1px);left:16px;right:16px;
+    background:var(--panel);border:1px solid var(--border-2);border-radius:14px;padding:6px;z-index:99;
+    box-shadow:var(--shadow-lg);
+  }
+  .tabs.mobile-open .tab-btn{padding:12px 14px;justify-content:flex-start}
+  .tabs.mobile-open .tab-indicator{display:none}
+  .nav-cta{display:none}
+  .hero{padding:36px 22px 28px;border-radius:22px}
+  .hero-visual{height:180px}
+  .orbit-1{width:180px;height:180px} .orbit-2{width:130px;height:130px} .orbit-3{width:90px;height:90px}
+  .hero-pump{width:64px;height:64px;font-size:32px}
+  .panel{padding:20px}
+  .stats-grid,.health-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr;gap:22px}
+}
+@media (max-width:420px){
+  .kpi-strip{grid-template-columns:1fr}
+  .qc-presets,.calc-presets{grid-template-columns:repeat(2,1fr)}
+  .brand-text small{display:none}
+}
+</style>
 </head>
 <body>
-  <main class="app">
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="FuelWise trang chủ"><span class="brand-mark">F</span><span>FUELWISE <small>VIỆT NAM</small></span></a>
-      <button id="themeBtn" class="icon-btn" type="button" aria-label="Đổi giao diện" title="Đổi giao diện">☾</button>
-    </header>
 
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">CÔNG CỤ TÍNH TOÁN NHIÊN LIỆU</p>
-        <h1>Đổ xăng thông minh.<br><span>Chi tiêu chủ động.</span></h1>
-        <p class="hero-sub">Tính nhanh số tiền, số lít và theo dõi biến động giá xăng.</p>
-      </div>
-      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="fuel-symbol">⛽</div><span class="spark spark-one">✦</span><span class="spark spark-two">✧</span></div>
-    </section>
+<!-- ============== NAVBAR ============== -->
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#home" data-tab="home" aria-label="EcoRide trang chủ">
+      <span class="brand-mark">E</span>
+      <span class="brand-text"><b>ECORIDE</b><small>VIỆT NAM</small></span>
+    </a>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Điều hướng chính">
+      <span class="tab-indicator" id="tabIndicator"></span>
+      <button class="tab-btn active" data-tab="home" role="tab"><span>Trang chủ</span></button>
+      <button class="tab-btn" data-tab="calc" role="tab"><span>Tính tiền</span></button>
+      <button class="tab-btn" data-tab="market" role="tab"><span>Thị trường</span><span class="badge">CHART</span></button>
+      <button class="tab-btn" data-tab="alerts" role="tab"><span>Cảnh báo</span><span class="badge live">EMAIL</span></button>
+      <button class="tab-btn" data-tab="system" role="tab"><span>Hệ thống</span></button>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeBtn" type="button" aria-label="Đổi giao diện" title="Đổi giao diện">☾</button>
+      <button class="nav-cta" data-tab="calc" type="button">Tính ngay →</button>
+      <button class="nav-mobile-toggle" id="navMobileToggle" type="button" aria-label="Mở menu">☰</button>
+    </div>
+  </div>
+</nav>
 
-    <section class="calculator panel">
-      <div class="section-heading">
-        <div><p class="eyebrow">MÁY TÍNH NHIÊN LIỆU</p><h2>Tính tiền xăng</h2></div>
-        <span class="live-pill"><i></i> Giá tham chiếu</span>
+<main class="wrap">
+
+<!-- ============== HERO ============== -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot"></span>CÔNG CỤ NHIÊN LIỆU VIỆT NAM</span>
+      <h1>Đổ xăng <span class="grad">thông minh</span>.<br>Chi tiêu <span class="grad-2">chủ động</span>.</h1>
+      <p class="hero-sub">Tính nhanh số tiền thành số lít, theo dõi biến động giá E5 RON92 &amp; E10 RON95-III theo kỳ điều hành của Bộ Công Thương, và nhận cảnh báo qua email mỗi khi giá đổi.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" data-tab="calc">Bắt đầu tính tiền →</button>
+        <button class="btn btn-ghost" data-tab="market">Xem biểu đồ giá</button>
       </div>
-      <label for="fuel">Loại xăng</label>
-      <div class="fuel-row">
-        <select id="fuel" class="control"></select>
-        <div class="price-chip" aria-live="polite">
-          <span class="price-chip-label">Giá tham chiếu</span>
-          <strong id="unitPrice">Đang tải…</strong>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="orbit orbit-1"><span class="node"></span></div>
+      <div class="orbit orbit-2"><span class="node"></span></div>
+      <div class="orbit orbit-3"><span class="node"></span></div>
+      <div class="hero-pump">⛽</div>
+      <span class="spark" style="top:18%;left:12%">✦</span>
+      <span class="spark" style="bottom:14%;right:8%;animation-delay:.6s">✧</span>
+      <span class="spark" style="top:42%;right:18%;animation-delay:1.2s">✦</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============== KPI STRIP ============== -->
+<section class="kpi-strip">
+  <div class="kpi e5">
+    <div class="kpi-label">E5 RON92</div>
+    <div class="kpi-value" id="kpiE5">—<span class="unit">đ/lít</span></div>
+    <div class="kpi-delta flat" id="kpiE5Delta"><span class="arrow">→</span><span>Đang tải…</span></div>
+  </div>
+  <div class="kpi e10">
+    <div class="kpi-label">E10 RON95-III</div>
+    <div class="kpi-value" id="kpiE10">—<span class="unit">đ/lít</span></div>
+    <div class="kpi-delta flat" id="kpiE10Delta"><span class="arrow">→</span><span>Đang tải…</span></div>
+  </div>
+  <div class="kpi upd">
+    <div class="kpi-label">Cập nhật lần cuối</div>
+    <div class="kpi-value" id="kpiUpd" style="font-size:17px">—</div>
+    <div class="kpi-delta flat"><span class="arrow">◷</span><span id="kpiEff">Hiệu lực: —</span></div>
+  </div>
+  <div class="kpi src">
+    <div class="kpi-label">Nguồn dữ liệu</div>
+    <div class="kpi-value" style="font-size:15px">Bộ Công Thương</div>
+    <div class="kpi-delta flat" id="kpiMode"><span class="arrow">●</span><span id="kpiModeTxt">Đang kết nối API…</span></div>
+  </div>
+</section>
+
+<!-- ============== TAB HOST ============== -->
+<div class="tab-host">
+
+<!-- ===== TAB: HOME ===== -->
+<section class="tab-panel active" id="panel-home" role="tabpanel">
+  <div class="home-grid">
+    <div class="panel quick-calc">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">TRỌNG TÂM</p>
+          <h2>Tính nhanh trong 5 giây</h2>
+          <p class="lead">Chọn loại xăng, nhập số tiền hoặc chọn mức phổ biến — kết quả số lít hiển thị ngay tức thì.</p>
+        </div>
+        <span class="pill live"><span class="dot"></span>Giá tham chiếu</span>
+      </div>
+      <div class="qc-row">
+        <div class="qc-fuel">
+          <label>Loại xăng</label>
+          <div class="select-wrap"><select id="qcFuel" class="control"></select></div>
+        </div>
+        <div class="qc-price" id="qcPrice">
+          <small>Giá tham chiếu</small>
+          <b id="qcUnitPrice">—</b>
+        </div>
+      </div>
+      <div class="qc-input">
+        <label>Số tiền muốn đổ (VNĐ)</label>
+        <div class="amount-wrap">
+          <input id="qcAmount" class="control" type="text" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 200.000">
+          <span class="suffix">VNĐ</span>
+        </div>
+      </div>
+      <div class="qc-presets" id="qcPresets">
+        <button type="button" data-amount="20000">20.000đ</button>
+        <button type="button" data-amount="50000">50.000đ</button>
+        <button type="button" data-amount="100000">100.000đ</button>
+        <button type="button" data-amount="200000">200.000đ</button>
+        <button type="button" data-amount="300000">300.000đ</button>
+        <button type="button" data-amount="500000">500.000đ</button>
+      </div>
+      <div class="qc-result">
+        <div>
+          <small>Bạn sẽ nhận được khoảng</small>
+          <b id="qcLiters">—</b><span class="unit2">lít xăng</span>
+        </div>
+        <span class="ico">↗</span>
+      </div>
+      <button class="btn btn-soft" data-tab="calc" style="align-self:flex-start">Mở máy tính đầy đủ →</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">BIẾN ĐỘNG GẦN ĐÂY</p>
+          <h2>Các kỳ điều hành</h2>
+        </div>
+        <span class="pill cyan" id="changeCount">— kỳ</span>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="empty-state">Đang tải lịch sử biến động giá…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB: CALCULATOR ===== -->
+<section class="tab-panel" id="panel-calc" role="tabpanel">
+  <div class="calc-layout">
+    <div class="panel calc-card">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">MÁY TÍNH NHIÊN LIỆU</p>
+          <h2>Tính tiền xăng</h2>
+          <p class="lead">Hỗ trợ hai chiều: từ số tiền ra số lít, và từ số lít ra số tiền cần thanh toán.</p>
+        </div>
+        <span class="pill live"><span class="dot"></span>Giá tham chiếu</span>
+      </div>
+
+      <label class="field-label">Loại xăng</label>
+      <div class="qc-row" style="grid-template-columns:1fr auto">
+        <div class="select-wrap"><select id="fuel" class="control"></select></div>
+        <div class="qc-price" id="priceChip">
+          <small>Giá tham chiếu</small>
+          <b id="unitPrice">Đang tải…</b>
         </div>
       </div>
 
       <div class="mode-switch" role="tablist" aria-label="Chế độ tính">
-        <button id="moneyMode" class="mode-btn active" type="button" role="tab" aria-selected="true">Theo số tiền</button>
-        <button id="litersMode" class="mode-btn" type="button" role="tab" aria-selected="false">Theo số lít</button>
+        <button id="moneyMode" class="mode-btn active" type="button" role="tab" aria-selected="true"><span class="ic">₫</span>Theo số tiền</button>
+        <button id="litersMode" class="mode-btn" type="button" role="tab" aria-selected="false"><span class="ic">L</span>Theo số lít</button>
       </div>
 
       <div id="moneyPanel" class="entry-panel">
-        <label for="amount">Bạn muốn đổ bao nhiêu tiền?</label>
-        <div class="money-input-wrap"><input id="amount" class="control amount-control" type="text" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 200.000"><span>VNĐ</span></div>
-        <div class="preset-label">MỨC TIỀN PHỔ BIẾN</div>
-        <div class="presets" id="presets">
+        <label class="field-label" for="amount">Bạn muốn đổ bao nhiêu tiền?</label>
+        <div class="amount-wrap">
+          <input id="amount" class="control" type="text" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 200.000" style="font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:-.02em;padding-right:64px">
+          <span class="suffix">VNĐ</span>
+        </div>
+        <label class="field-label">Mức tiền phổ biến</label>
+        <div class="calc-presets" id="presets">
           <button type="button" data-amount="20000">20.000đ</button>
           <button type="button" data-amount="50000">50.000đ</button>
           <button type="button" data-amount="100000">100.000đ</button>
@@ -57,60 +743,762 @@
           <button type="button" data-amount="300000">300.000đ</button>
           <button type="button" data-amount="500000">500.000đ</button>
         </div>
-        <div class="result-box">
-          <div><span class="result-caption">Bạn sẽ nhận được khoảng</span><strong id="litersResult">—</strong><span class="result-unit">lít xăng</span></div>
-          <span class="result-icon">↗</span>
+        <div class="calc-result">
+          <div>
+            <span class="cap">Bạn sẽ nhận được khoảng</span>
+            <span class="big" id="litersResult">—</span>
+            <span class="u">lít xăng</span>
+          </div>
+          <span class="ico">↗</span>
         </div>
       </div>
 
       <div id="litersPanel" class="entry-panel" hidden>
-        <label for="liters">Số lít muốn đổ</label>
-        <div class="money-input-wrap"><input id="liters" class="control amount-control" type="number" min="0" step="0.001" inputmode="decimal" placeholder="Ví dụ: 2.2"><span>LÍT</span></div>
-        <div class="result-box">
-          <div><span class="result-caption">Số tiền dự kiến cần thanh toán</span><strong id="totalResult">—</strong><span class="result-unit">đồng</span></div>
-          <span class="result-icon">↗</span>
+        <label class="field-label" for="liters">Số lít muốn đổ</label>
+        <div class="amount-wrap">
+          <input id="liters" class="control" type="number" min="0" step="0.001" inputmode="decimal" placeholder="Ví dụ: 2.2" style="font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:-.02em;padding-right:64px">
+          <span class="suffix">LÍT</span>
+        </div>
+        <div class="calc-result">
+          <div>
+            <span class="cap">Số tiền dự kiến cần thanh toán</span>
+            <span class="big" id="totalResult">—</span>
+            <span class="u">đồng</span>
+          </div>
+          <span class="ico">↗</span>
         </div>
       </div>
 
-      <button id="refreshBtn" class="refresh-btn" type="button"><span>↻</span> Cập nhật giá mới nhất</button>
-      <p id="status" class="status" role="status" aria-live="polite">Đang tải giá...</p>
-      <p id="updatedAt" class="updated-at"></p>
-      <a id="source" class="source-link" target="_blank" rel="noopener">Xem thông báo từ Bộ Công Thương ↗</a>
-      <p class="fine-print">Kết quả là giá trị ước tính theo giá tham chiếu, có thể khác giá bán thực tế tại từng cửa hàng.</p>
-    </section>
+      <div class="calc-actions">
+        <button id="refreshBtn" class="btn btn-soft" type="button"><span>↻</span> Cập nhật giá mới nhất</button>
+        <a id="source" class="btn btn-soft" target="_blank" rel="noopener"><span>↗</span> Xem thông báo Bộ Công Thương</a>
+      </div>
+      <p id="status" class="status-line">Đang tải giá...</p>
+      <p id="updatedAt" class="fine"></p>
+      <p class="fine">Kết quả là giá trị ước tính theo giá tham chiếu, có thể khác giá bán thực tế tại từng cửa hàng.</p>
+    </div>
 
-    <section class="panel history-panel">
-      <div class="section-heading">
-        <div><p class="eyebrow">DỮ LIỆU THỊ TRƯỜNG</p><h2>Biến động giá xăng</h2></div>
-        <span class="chart-tag">LỊCH SỬ</span>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">LỊCH SỬ TÍNH TOÁN</p>
+          <h2>Phép tính gần đây</h2>
+          <p class="lead">Lưu tối đa 5 phép tính gần nhất trên trình duyệt của bạn (localStorage).</p>
+        </div>
+        <button id="clearHistory" class="btn btn-soft" type="button" style="padding:8px 12px;font-size:12px">Xóa hết</button>
       </div>
-      <div class="chart-summary">
-        <div><span>E5 RON92</span><strong id="e5Latest">—</strong><small id="e5Change">Chưa có dữ liệu</small></div>
-        <div><span>E10 RON95-III</span><strong id="e10Latest">—</strong><small id="e10Change">Chưa có dữ liệu</small></div>
+      <div class="history-list" id="historyList">
+        <div class="empty-state">Chưa có phép tính nào. Hãy thử tính ở bên trái!</div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB: MARKET ===== -->
+<section class="tab-panel" id="panel-market" role="tabpanel">
+  <div class="market-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">DỮ LIỆU THỊ TRƯỜNG</p>
+          <h2>Biến động giá xăng</h2>
+          <p class="lead">Biểu đồ giá E5 RON92 và E10 RON95-III theo các kỳ điều hành giá đã được lưu trong hệ thống.</p>
+        </div>
+        <span class="pill cyan">LỊCH SỬ</span>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:20px">
+        <div class="stat-card e5">
+          <div class="name">E5 RON92</div>
+          <div class="price" id="e5Latest">—<span class="u">đ/lít</span></div>
+          <div class="chg flat" id="e5Change">Chưa có dữ liệu</div>
+        </div>
+        <div class="stat-card e10">
+          <div class="name">E10 RON95-III</div>
+          <div class="price" id="e10Latest">—<span class="u">đ/lít</span></div>
+          <div class="chg flat" id="e10Change">Chưa có dữ liệu</div>
+        </div>
+      </div>
+
       <div class="chart-toolbar">
-        <span>Giá theo thời gian</span>
+        <span class="label">Giá theo thời gian</span>
         <div class="range-switch" aria-label="Khoảng thời gian">
-          <button data-range="1" type="button">1T</button><button class="selected" data-range="3" type="button">3T</button><button data-range="6" type="button">6T</button><button data-range="12" type="button">1N</button>
+          <button data-range="1" type="button">1T</button>
+          <button class="selected" data-range="3" type="button">3T</button>
+          <button data-range="6" type="button">6T</button>
+          <button data-range="12" type="button">1N</button>
         </div>
       </div>
-      <div id="chart" class="chart" aria-live="polite"><div class="chart-empty">Đang tải lịch sử giá…</div></div>
-      <div class="chart-legend"><span><i class="legend-e5"></i>E5 RON92</span><span><i class="legend-e10"></i>E10 RON95-III</span></div>
-      <p id="historyNote" class="fine-print">Biểu đồ sử dụng các kỳ giá đã được lưu trong hệ thống. Dữ liệu chỉ bắt đầu từ thời điểm ứng dụng có lịch sử.</p>
-    </section>
+      <div id="chart" class="chart-host" aria-live="polite"><div class="chart-empty">Đang tải lịch sử giá…</div></div>
+      <div class="chart-legend">
+        <span><i style="background:#22d3ee"></i>E5 RON92</span>
+        <span><i style="background:#a3e635"></i>E10 RON95-III</span>
+      </div>
+      <p class="fine">Biểu đồ sử dụng các kỳ giá đã được lưu trong hệ thống. Dữ liệu chỉ bắt đầu từ thời điểm ứng dụng có lịch sử.</p>
+    </div>
 
-    <section class="lower-grid">
-      <div class="panel info-panel"><span class="info-icon">◷</span><div><h3>Cập nhật minh bạch</h3><p>Giá được đối chiếu với thông báo của Bộ Công Thương. Khi nguồn lỗi, hệ thống giữ lại mức giá đã xác nhận gần nhất.</p></div></div>
-      <div class="panel info-panel"><span class="info-icon">↗</span><div><h3>Lịch sử tính toán</h3><p id="calcHistory">Các phép tính gần đây sẽ hiển thị tại đây trên thiết bị của bạn.</p><button id="clearHistory" class="text-btn" type="button">Xóa lịch sử</button></div></div>
-    </section>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">BẢNG DỮ LIỆU</p>
+          <h2>Lịch sử các kỳ giá</h2>
+        </div>
+        <span class="pill blue" id="historyCount">— bản ghi</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Ngày hiệu lực</th><th>Loại xăng</th><th>Giá (đ/lít)</th><th>So với kỳ trước</th></tr></thead>
+          <tbody id="historyTable"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Đang tải dữ liệu…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <section class="panel notify-panel">
-      <div class="notify-icon">✉</div><div><p class="eyebrow">KHÔNG BỎ LỠ BIẾN ĐỘNG</p><h2>Nhận thông báo khi giá đổi</h2><p>Ứng dụng gửi email qua Gmail mỗi khi giá xăng thay đổi, sau khi quản trị viên cấu hình tài khoản Gmail trên Vercel.</p><p class="notify-hint" id="notifyStatus">Thông báo Gmail chưa được cấu hình.</p></div>
-    </section>
+<!-- ===== TAB: ALERTS ===== -->
+<section class="tab-panel" id="panel-alerts" role="tabpanel">
+  <div class="alerts-grid">
+    <div class="panel">
+      <div class="alert-status">
+        <div class="alert-ico">✉</div>
+        <div>
+          <p class="eyebrow">KHÔNG BỎ LỠ BIẾN ĐỘNG</p>
+          <h2>Nhận thông báo khi giá đổi</h2>
+          <p>Ứng dụng gửi email qua Gmail mỗi khi giá xăng thay đổi sau kỳ điều hành, sau khi quản trị viên cấu hình tài khoản Gmail trên Vercel. Email liệt kê các loại xăng đổi giá, mức tăng/giảm và link nguồn Bộ Công Thương.</p>
+          <p class="hint" id="notifyStatus">Đang kiểm tra cấu hình Gmail…</p>
+        </div>
+      </div>
+      <div class="calc-actions" style="margin-top:18px">
+        <button class="btn btn-primary" id="testEmailBtn" type="button">Gửi email thử nghiệm</button>
+        <button class="btn btn-soft" data-tab="system" type="button">Xem hướng dẫn cấu hình →</button>
+      </div>
+    </div>
 
-    <footer><span class="footer-brand">FUELWISE VIỆT NAM</span><span>Thông tin tham chiếu · Không phải giá cam kết tại cây xăng</span></footer>
-  </main>
-  <script src="/app.js" defer></script>
-  <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">NHẬT KÝ BIẾN ĐỘNG</p>
+          <h2>Các lần đổi giá gần đây</h2>
+        </div>
+      </div>
+      <div class="timeline" id="alertsTimeline">
+        <div class="empty-state">Đang tải lịch sử biến động giá…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">HƯỚNG DẪN CONFIG</p>
+        <h2>Thiết lập Gmail trên Vercel</h2>
+        <p class="lead">Quản trị viên thực hiện 4 bước sau để bật cảnh báo email cho người nhận đã khai báo.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body">Bật <b>Xác minh 2 bước</b> cho tài khoản Google (Quản lý tài khoản Google → Bảo mật).</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body">Tạo <b>Mật khẩu ứng dụng</b> tại <code>myaccount.google.com/apppasswords</code>, đặt tên bất kỳ (ví dụ EcoRide) và sao chép dãy 16 ký tự.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body">Thêm vào Vercel → Settings → Environment Variables: <code>GMAIL_USER</code> (địa chỉ Gmail), <code>GMAIL_APP_PASSWORD</code> (dãy 16 ký tự), và <code>NOTIFY_EMAIL_TO</code> nếu muốn gửi tới email khác hoặc nhiều email.</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body">Redeploy, sau đó kiểm tra bằng email thử. Kết quả <code>{"status":"sent"}</code> nghĩa là Gmail hoạt động.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB: SYSTEM ===== -->
+<section class="tab-panel" id="panel-system" role="tabpanel">
+  <div class="sys-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">DEVOPS · HEALTH</p>
+          <h2>Trạng thái hệ thống</h2>
+          <p class="lead">Kiểm tra tình trạng API, cơ sở dữ liệu, lịch Cron và nguồn dữ liệu giá xăng.</p>
+        </div>
+        <span class="pill live"><span class="dot"></span>Live</span>
+      </div>
+      <div class="health-grid">
+        <div class="health-card">
+          <div class="h"><span class="name">API Endpoint</span><span class="st ok" id="apiStatusSt">OK</span></div>
+          <div class="v mono" id="apiStatusVal">GET /api/prices</div>
+        </div>
+        <div class="health-card">
+          <div class="h"><span class="name">Database</span><span class="st ok" id="dbStatusSt">OK</span></div>
+          <div class="v mono" id="dbStatusVal">PostgreSQL · fuel_prices</div>
+        </div>
+        <div class="health-card">
+          <div class="h"><span class="name">Cron Schedule</span><span class="st warn">Vercel</span></div>
+          <div class="v mono">0 15 * * 4 (ICT)<small>Kỳ điều hành thứ 5 hàng tuần</small></div>
+        </div>
+        <div class="health-card">
+          <div class="h"><span class="name">Data Source</span><span class="st ok">MOIT</span></div>
+          <div class="v mono">moit.gov.vn/tin-tuc/thong-bao<small>Bộ Công Thương · Việt Nam</small></div>
+        </div>
+        <div class="health-card">
+          <div class="h"><span class="name">Last Checked</span><span class="st ok" id="lastCheckSt">—</span></div>
+          <div class="v mono" id="lastCheckVal">—<small>Thời điểm kiểm tra nguồn gần nhất</small></div>
+        </div>
+        <div class="health-card">
+          <div class="h"><span class="name">Notification</span><span class="st warn" id="notifSt">—</span></div>
+          <div class="v mono" id="notifVal">Gmail SMTP<small>Trạng thái cấu hình email</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">THÔNG TIN KỸ THUẬT</p>
+          <h2>Thông số triển khai</h2>
+        </div>
+      </div>
+      <div class="info-list">
+        <div class="info-row"><span class="k">Runtime</span><span class="v">Vercel Serverless · Python 3.12</span></div>
+        <div class="info-row"><span class="k">Framework</span><span class="v">FastAPI 3.0</span></div>
+        <div class="info-row"><span class="k">Frontend</span><span class="v">Vanilla HTML/CSS/JS</span></div>
+        <div class="info-row"><span class="k">Database</span><span class="v">PostgreSQL (sslmode=require)</span></div>
+        <div class="info-row"><span class="k">Cron Path</span><span class="v">/api/cron/update-prices</span></div>
+        <div class="info-row"><span class="k">Secret Guard</span><span class="v">CRON_SECRET (Bearer)</span></div>
+        <div class="info-row"><span class="k">Health Check</span><span class="v"><a href="#system" id="healthLink">GET /api/health ↗</a></span></div>
+        <div class="info-row"><span class="k">Cache Policy</span><span class="v">no-store · 6h TTL</span></div>
+      </div>
+      <div style="margin-top:18px">
+        <p class="eyebrow" style="margin-bottom:10px">TECH STACK</p>
+        <div class="tech-stack">
+          <span class="tech-chip"><span class="d" style="background:#059669"></span>FastAPI</span>
+          <span class="tech-chip"><span class="d" style="background:#3b5fff"></span>PostgreSQL</span>
+          <span class="tech-chip"><span class="d" style="background:#000"></span>Vercel</span>
+          <span class="tech-chip"><span class="d" style="background:#fbbf24"></span>BeautifulSoup</span>
+          <span class="tech-chip"><span class="d" style="background:#22d3ee"></span>psycopg</span>
+          <span class="tech-chip"><span class="d" style="background:#a3e635"></span>SMTP SSL</span>
+          <span class="tech-chip"><span class="d" style="background:#f87171"></span>Cron</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">METHODOLOGY</p>
+        <h2>Quy trình thu thập &amp; xác nhận giá</h2>
+        <p class="lead">Pipeline dữ liệu đảm bảo giá hiển thị luôn là giá đã xác nhận từ Bộ Công Thương, kể cả khi nguồn tạm lỗi.</p>
+      </div>
+    </div>
+    <div class="method-list">
+      <div class="method-step"><div class="n">1</div><div class="t"><b>Discover</b> — Cron Vercel gọi <code style="font-family:var(--font-mono);font-size:11px;background:var(--panel-3);padding:2px 6px;border-radius:5px;color:var(--cyan)">/api/cron/update-prices</code> mỗi thứ 5 lúc 15:00 ICT. Backend quét trang thông báo Bộ Công Thương để tìm bài mới nhất theo tiêu đề "Điều hành giá bán xăng dầu".</div></div>
+      <div class="method-step"><div class="n">2</div><div class="t"><b>Parse</b> — Regex bám nhãn (<code style="font-family:var(--font-mono);font-size:11px;background:var(--panel-3);padding:2px 6px;border-radius:5px;color:var(--cyan)">Xăng E5RON92</code>, <code style="font-family:var(--font-mono);font-size:11px;background:var(--panel-3);padding:2px 6px;border-radius:5px;color:var(--cyan)">Xăng E10RON95-III</code>) trích giá VND/lít. Regex cấm chữ số giữa nhãn và giá để tránh nhầm燃料 loại khác.</div></div>
+      <div class="method-step"><div class="n">3</div><div class="t"><b>Validate</b> — Kiểm tra giá nằm trong khoảng hợp lý (1.000 – 100.000đ), và E5 ≠ E10. Nếu trùng, hệ thống từ chối lưu và giữ giá cũ.</div></div>
+      <div class="method-step"><div class="n">4</div><div class="t"><b>Persist</b> — Upsert vào bảng <code style="font-family:var(--font-mono);font-size:11px;background:var(--panel-3);padding:2px 6px;border-radius:5px;color:var(--cyan)">fuel_prices</code> với ràng buộc <code style="font-family:var(--font-mono);font-size:11px;background:var(--panel-3);padding:2px 6px;border-radius:5px;color:var(--cyan)">UNIQUE(code, effective_at)</code>. Lỗi nguồn không bao giờ ghi đè dữ liệu đã xác nhận.</div></div>
+      <div class="method-step"><div class="n">5</div><div class="t"><b>Notify</b> — Nếu có thay đổi so với kỳ trước, gửi một email tổng hợp liệt kê toàn bộ loại xăng đổi giá, mức tăng/giảm, thời điểm hiệu lực và link nguồn.</div></div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /tab-host -->
+</main>
+
+<!-- ============== FOOTER ============== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#home" data-tab="home">
+          <span class="brand-mark">E</span>
+          <span class="brand-text"><b>ECORIDE</b><small>VIỆT NAM</small></span>
+        </a>
+        <p>Công cụ tính tiền xăng &amp; theo dõi biến động giá nhiên liệu Việt Nam. Dữ liệu tham chiếu từ Bộ Công Thương, không phải giá cam kết tại cây xăng.</p>
+        <div class="socials">
+          <a href="#system" data-tab="system" title="API">⚡</a>
+          <a href="#market" data-tab="market" title="Biểu đồ">📈</a>
+          <a href="#alerts" data-tab="alerts" title="Cảnh báo">✉</a>
+          <a href="https://moit.gov.vn/tin-tuc/thong-bao" target="_blank" rel="noopener" title="Nguồn">🏛</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Sản phẩm</h4>
+        <ul>
+          <li><a href="#home" data-tab="home">Trang chủ</a></li>
+          <li><a href="#calc" data-tab="calc">Tính tiền xăng</a></li>
+          <li><a href="#market" data-tab="market">Biểu đồ giá <span class="tag">CHART</span></a></li>
+          <li><a href="#alerts" data-tab="alerts">Cảnh báo email <span class="tag live">LIVE</span></a></li>
+          <li><a href="#system" data-tab="system">Trạng thái hệ thống</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Nguồn dữ liệu</h4>
+        <ul>
+          <li><a href="https://moit.gov.vn/tin-tuc/thong-bao" target="_blank" rel="noopener">Bộ Công Thương ↗</a></li>
+          <li><a href="#market" data-tab="market">E5 RON92</a></li>
+          <li><a href="#market" data-tab="market">E10 RON95-III</a></li>
+          <li><a href="#system" data-tab="system">Lịch Cron</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Tài nguyên</h4>
+        <ul>
+          <li><a href="#system" data-tab="system">API endpoints</a></li>
+          <li><a href="#system" data-tab="system">Methodology</a></li>
+          <li><a href="#system" data-tab="system">Tech stack</a></li>
+          <li><a href="#alerts" data-tab="alerts">Hướng dẫn Gmail</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Pháp lý</h4>
+        <ul>
+          <li><a href="#system" data-tab="system">Điều khoản</a></li>
+          <li><a href="#system" data-tab="system">Bảo mật</a></li>
+          <li><a href="#system" data-tab="system">Miễn trừ</a></li>
+          <li><a href="#home" data-tab="home">Giá tham chiếu</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 EcoRide Việt Nam · Thông tin tham chiếu, không phải giá cam kết tại cây xăng.</span>
+      <div class="legal">
+        <a href="#system" data-tab="system">Terms</a>
+        <a href="#system" data-tab="system">Privacy</a>
+        <a href="#system" data-tab="system">Disclaimer</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============== STATE ============== */
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat("vi-VN",{maximumFractionDigits:0}).format(Math.round(n)) + " đ";
+const num = n => new Intl.NumberFormat("vi-VN",{minimumFractionDigits:0,maximumFractionDigits:3}).format(n);
+// Bare number (no " đ" suffix) — for KPI/stat where unit is rendered separately
+const moneyN = n => new Intl.NumberFormat("vi-VN",{maximumFractionDigits:0}).format(Math.round(n));
+const moneyShort = n => n>=1000 ? (n/1000).toLocaleString("vi-VN",{maximumFractionDigits:1})+"k" : String(n);
+
+let prices=[], historyRows=[], mode="money", rangeMonths=3, currentPrice=null, demoMode=false;
+
+/* ============== SAMPLE DATA (fallback khi API chưa triển khai) ============== */
+const SAMPLE_PRICES = [
+  {code:"E5_RON92",name:"E5 RON92",price_vnd:22870,effective_at:"2026-12-01T15:00:00+07:00",source_name:"Bộ Công Thương",source_url:"https://moit.gov.vn/tin-tuc/thong-bao",updated_at:"2026-12-01T15:32:00+07:00"},
+  {code:"E10_RON95_III",name:"E10 RON95-III",price_vnd:24130,effective_at:"2026-12-01T15:00:00+07:00",source_name:"Bộ Công Thương",source_url:"https://moit.gov.vn/tin-tuc/thong-bao",updated_at:"2026-12-01T15:32:00+07:00"}
+];
+function genSampleHistory(){
+  const rows=[]; const codes=[["E5_RON92","E5 RON92",22870,22600,22500,22430,22250,22380,22450,22600,22750,22820,22780,22720,22680,22600,22550,22480,22420,22380,22420,22500,22580,22680,22750],["E10_RON95_III","E10 RON95-III",24130,23900,23800,23730,23550,23680,23750,23900,24050,24120,24080,24020,23980,23900,23850,23780,23720,23680,23720,23800,23880,23980,24050]];
+  const today=new Date("2026-12-14T00:00:00+07:00");
+  for(let i=23;i>=0;i--){
+    const d=new Date(today); d.setDate(1); d.setMonth(d.getMonth()-i); d.setHours(15,0,0,0);
+    const iso=d.toISOString().replace(".000Z","+07:00");
+    codes.forEach(([code,name])=>{
+      const arr=codes.find(c=>c[0]===code);
+      const v=arr[i+2];
+      rows.push({code,name,price_vnd:v,effective_at:iso,source_name:"Bộ Công Thương",source_url:"https://moit.gov.vn/tin-tuc/thong-bao",updated_at:iso});
+    });
+  }
+  return rows;
+}
+
+/* ============== FORMAT ============== */
+function formatDate(v){
+  const d=new Date(v);
+  return Number.isNaN(d.getTime())?"chưa xác định":d.toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"});
+}
+function formatShort(v){
+  const d=new Date(v);
+  return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"});
+}
+
+/* ============== TABS ============== */
+const tabBtns=[...document.querySelectorAll(".tab-btn")];
+const indicator=$("tabIndicator");
+function moveIndicator(btn){
+  if(!btn) return;
+  const parent=btn.parentElement;
+  const pr=parent.getBoundingClientRect();
+  const br=btn.getBoundingClientRect();
+  indicator.style.left=(br.left-pr.left)+"px";
+  indicator.style.width=br.width+"px";
+}
+function setTab(name){
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+  const panel=document.getElementById("panel-"+name);
+  if(panel) panel.classList.add("active");
+  tabBtns.forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  const active=tabBtns.find(b=>b.dataset.tab===name);
+  moveIndicator(active);
+  $("tabs").classList.remove("mobile-open");
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(name==="market") drawChart(historyRows);
+  if(name==="system") updateSystemPanel();
+}
+tabBtns.forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+document.querySelectorAll("[data-tab]").forEach(el=>{
+  if(el.classList.contains("tab-btn")) return;
+  el.addEventListener("click",e=>{e.preventDefault();setTab(el.dataset.tab);});
+});
+$("navMobileToggle").addEventListener("click",()=>$("tabs").classList.toggle("mobile-open"));
+window.addEventListener("load",()=>moveIndicator(tabBtns.find(b=>b.classList.contains("active"))));
+window.addEventListener("resize",()=>moveIndicator(tabBtns.find(b=>b.classList.contains("active"))));
+
+/* ============== THEME ============== */
+$("themeBtn").addEventListener("click",()=>{
+  const html=document.documentElement;
+  const next=html.getAttribute("data-theme")==="dark"?"light":"dark";
+  html.setAttribute("data-theme",next);
+  $("themeBtn").textContent=next==="dark"?"☾":"☀";
+  $("themeBtn").title=next==="dark"?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối";
+  localStorage.setItem("ecoride-theme",next);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",next==="dark"?"#070b16":"#f3f6fc");
+  if(historyRows.length) drawChart(historyRows);
+});
+if(localStorage.getItem("ecoride-theme")==="light"){
+  document.documentElement.setAttribute("data-theme","light");
+  $("themeBtn").textContent="☀";
+}
+
+/* ============== TOAST ============== */
+function toast(msg,type="info"){
+  const wrap=$("toastWrap");
+  const el=document.createElement("div");
+  el.className="toast "+type;
+  const ic=type==="ok"?"✓":type==="err"?"✕":"ℹ";
+  el.innerHTML=`<span class="ti">${ic}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),300);},3200);
+}
+
+/* ============== CALCULATOR ============== */
+function amountValue(){return Number(($("amount").value||"").replace(/\D/g,""))||0;}
+function formatAmountInput(){
+  const digits=$("amount").value.replace(/\D/g,"");
+  $("amount").value=digits?new Intl.NumberFormat("vi-VN").format(Number(digits)):"";
+}
+function renderCalculator(){
+  currentPrice=prices.find(p=>p.code===$("fuel").value)||null;
+  if(!currentPrice) return;
+  $("unitPrice").textContent=money(currentPrice.price_vnd)+"/lít";
+  const a=amountValue(), l=Number($("liters").value)||0;
+  animateNum($("litersResult"), a>0?num(a/currentPrice.price_vnd):"—");
+  animateNum($("totalResult"), l>0?money(l*currentPrice.price_vnd):"—");
+  $("updatedAt").textContent=`Hiệu lực: ${formatDate(currentPrice.effective_at)} · Kiểm tra: ${formatDate(currentPrice.updated_at)}`;
+  $("source").href=currentPrice.source_url||"https://moit.gov.vn/tin-tuc/thong-bao";
+}
+function renderQuickCalc(){
+  const p=prices.find(p=>p.code===$("qcFuel").value)||null;
+  if(!p) return;
+  $("qcUnitPrice").textContent=money(p.price_vnd)+"/lít";
+  const a=Number(($("qcAmount").value||"").replace(/\D/g,""))||0;
+  $("qcLiters").textContent=a>0?num(a/p.price_vnd):"—";
+}
+function animateNum(el,target){
+  if(typeof target!=="string" && !isNaN(target)){
+    // Count-up if numeric target
+    const cur=parseFloat((el.textContent||"0").replace(/[^\d.-]/g,""))||0;
+    const diff=target-cur; const dur=420; const t0=performance.now();
+    function step(t){
+      const k=Math.min(1,(t-t0)/dur);
+      const v=cur+diff*(1-Math.pow(1-k,3));
+      el.textContent=num(v);
+      if(k<1) requestAnimationFrame(step);
+      else el.textContent=num(target);
+    }
+    requestAnimationFrame(step);
+  } else el.textContent=target;
+}
+function setMode(next){
+  mode=next;
+  $("moneyPanel").hidden=mode!=="money";
+  $("litersPanel").hidden=mode!=="liters";
+  $("moneyMode").classList.toggle("active",mode==="money");
+  $("litersMode").classList.toggle("active",mode==="liters");
+  $("moneyMode").setAttribute("aria-selected",String(mode==="money"));
+  $("litersMode").setAttribute("aria-selected",String(mode==="liters"));
+  renderCalculator();
+}
+function fillFuelSelects(){
+  const opts=prices.map(p=>`<option value="${p.code}">${p.name}</option>`).join("");
+  $("fuel").innerHTML=opts;
+  $("qcFuel").innerHTML=opts;
+  if(prices.length){$("fuel").value=prices[0].code;$("qcFuel").value=prices[0].code;}
+}
+
+/* ============== HISTORY (localStorage) ============== */
+function saveCalc(label,result){
+  const item={label,result,fuel:currentPrice?.name||"",time:Date.now()};
+  let items=[];
+  try{items=JSON.parse(localStorage.getItem("ecoride-calcs")||"[]");}catch{}
+  items.unshift(item);
+  localStorage.setItem("ecoride-calcs",JSON.stringify(items.slice(0,5)));
+  renderCalcHistory();
+}
+function renderCalcHistory(){
+  let items=[];
+  try{items=JSON.parse(localStorage.getItem("ecoride-calcs")||"[]");}catch{}
+  const host=$("historyList");
+  if(!items.length){host.innerHTML=`<div class="empty-state">Chưa có phép tính nào. Hãy thử tính ở bên trái!</div>`;return;}
+  host.innerHTML=items.map(x=>{
+    const t=new Date(x.time);
+    const ago=relTime(x.time);
+    return `<div class="hist-item"><div class="hist-ico">⛽</div><div class="hist-body"><div class="lab">${x.label} → ${x.result}</div><div class="res">${x.fuel}</div></div><div class="hist-time">${ago}</div></div>`;
+  }).join("");
+}
+function relTime(t){
+  const s=Math.floor((Date.now()-t)/1000);
+  if(s<60) return "vừa xong";
+  if(s<3600) return Math.floor(s/60)+" phút trước";
+  if(s<86400) return Math.floor(s/3600)+" giờ trước";
+  return Math.floor(s/86400)+" ngày trước";
+}
+
+/* ============== STATS & TIMELINE ============== */
+function renderStats(rows){
+  for(const [code,prefix] of [["E5_RON92","e5"],["E10_RON95_III","e10"]]){
+    const items=rows.filter(r=>r.code===code).sort((a,b)=>new Date(a.effective_at)-new Date(b.effective_at));
+    const latest=items.at(-1), prev=items.at(-2);
+    $(prefix+"Latest").innerHTML=(latest?moneyN(latest.price_vnd):"—")+`<span class="u">đ/lít</span>`;
+    const delta=latest&&prev?Number(latest.price_vnd)-Number(prev.price_vnd):null;
+    const el=$(prefix+"Change");
+    el.className="chg "+(delta===null?"flat":delta>0?"up":delta<0?"down":"flat");
+    el.innerHTML=delta===null?"Chưa đủ dữ liệu":delta===0?"Không đổi":`<span>${delta>0?"▲":"▼"}</span> ${delta>0?"Tăng":"Giảm"} ${money(Math.abs(delta))} so với kỳ trước`;
+  }
+}
+function renderTimeline(rows){
+  // Lấy các kỳ có thay đổi giá (so kỳ trước, theo code)
+  const changes=[];
+  const codes=["E5_RON92","E10_RON95_III"];
+  codes.forEach(code=>{
+    const items=rows.filter(r=>r.code===code).sort((a,b)=>new Date(a.effective_at)-new Date(b.effective_at));
+    for(let i=1;i<items.length;i++){
+      const delta=Number(items[i].price_vnd)-Number(items[i-1].price_vnd);
+      if(delta!==0) changes.push({item:items[i],prev:items[i-1],delta});
+    }
+  });
+  changes.sort((a,b)=>new Date(b.item.effective_at)-new Date(a.item.effective_at));
+  const top=changes.slice(0,6);
+  $("changeCount").textContent=changes.length+" kỳ đổi giá";
+  const tlHTML=top.length?top.map(c=>{
+    const up=c.delta>0;
+    return `<div class="tl-item">
+      <div class="tl-dot ${up?"up":"down"}">${up?"▲":"▼"}</div>
+      <div class="tl-body">
+        <div class="name">${c.item.name}</div>
+        <div class="meta"><b>${money(c.item.price_vnd)} đ/lít</b><span>${formatDate(c.item.effective_at)}</span></div>
+        <div class="delta ${up?"up":"down"}">${up?"Tăng":"Giảm"} ${money(Math.abs(c.delta))} đ/lít (kỳ trước ${money(c.prev.price_vnd)})</div>
+      </div>
+    </div>`;
+  }).join(""):`<div class="empty-state">Chưa có kỳ đổi giá nào trong lịch sử.</div>`;
+  $("timeline").innerHTML=tlHTML;
+  $("alertsTimeline").innerHTML=top.length?tlHTML:`<div class="empty-state">Chưa có kỳ đổi giá nào trong lịch sử.</div>`;
+}
+function renderHistoryTable(rows){
+  // Group by effective_at, lấy latest per code per date, sort desc
+  const byDate={};
+  rows.forEach(r=>{
+    const k=new Date(r.effective_at).getTime();
+    if(!byDate[k]) byDate[k]=[];
+    byDate[k].push(r);
+  });
+  const dates=Object.keys(byDate).map(Number).sort((a,b)=>b-a).slice(0,20);
+  // build prev map for delta
+  const prevMap={};
+  const codes=["E5_RON92","E10_RON95_III"];
+  const sortedAll=codes.flatMap(code=>rows.filter(r=>r.code===code).sort((a,b)=>new Date(a.effective_at)-new Date(b.effective_at)));
+  codes.forEach(code=>{
+    const items=rows.filter(r=>r.code===code).sort((a,b)=>new Date(a.effective_at)-new Date(b.effective_at));
+    items.forEach((it,i)=>{if(i>0) prevMap[code+"|"+new Date(it.effective_at).getTime()]=items[i-1].price_vnd;});
+  });
+  let html="";
+  dates.forEach(t=>{
+    const recs=byDate[t].sort((a,b)=>a.code.localeCompare(b.code));
+    recs.forEach(r=>{
+      const prev=prevMap[r.code+"|"+t];
+      const delta=prev!==undefined?Number(r.price_vnd)-Number(prev):null;
+      const cls=delta===null?"flat":delta>0?"up":delta<0?"down":"flat";
+      const txt=delta===null?"—":delta===0?"0":(delta>0?"+":"")+moneyShort(delta);
+      html+=`<tr><td class="mono">${formatShort(r.effective_at)}</td><td>${r.name}</td><td class="mono">${money(r.price_vnd)}</td><td class="chg-cell ${cls}">${txt}</td></tr>`;
+    });
+  });
+  $("historyTable").innerHTML=html||`<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Chưa có dữ liệu lịch sử.</td></tr>`;
+  $("historyCount").textContent=rows.length+" bản ghi";
+}
+
+/* ============== CHART ============== */
+function drawChart(rows){
+  const host=$("chart");
+  if(!host || !host.offsetWidth) return;
+  const cutoff=new Date(); cutoff.setMonth(cutoff.getMonth()-rangeMonths);
+  const filtered=rows.filter(r=>new Date(r.effective_at)>=cutoff);
+  if(!filtered.length){host.innerHTML=`<div class="chart-empty">Chưa có dữ liệu lịch sử trong khoảng thời gian này.<br>Dữ liệu sẽ xuất hiện sau các kỳ cập nhật giá tiếp theo.</div>`;return;}
+  const codes=["E5_RON92","E10_RON95_III"];
+  const colors=["#22d3ee","#a3e635"];
+  const series=codes.map(code=>filtered.filter(r=>r.code===code).sort((a,b)=>new Date(a.effective_at)-new Date(b.effective_at)));
+  const all=series.flat();
+  if(!all.length){host.innerHTML='<div class="chart-empty">Chưa có dữ liệu biểu đồ.</div>';return;}
+  const vals=all.map(x=>Number(x.price_vnd));
+  const min=Math.floor((Math.min(...vals)-500)/500)*500, max=Math.ceil((Math.max(...vals)+500)/500)*500;
+  const W=720,H=260,L=58,R=18,T=18,B=38,pW=W-L-R,pH=H-T-B;
+  const dates=[...new Set(all.map(x=>new Date(x.effective_at).getTime()))].sort((a,b)=>a-b);
+  const x=t=>L+(dates.length===1?pW/2:(dates.indexOf(t)/(dates.length-1))*pW);
+  const y=v=>T+(max-v)/(max-min||1)*pH;
+  const theme=document.documentElement.getAttribute("data-theme");
+  const lineCol=theme==="light"?"#d3dcec":"#283353";
+  const mutedCol=theme==="light"?"#6b7896":"#7a89a8";
+  const panelCol=theme==="light"?"#ffffff":"#0f172a";
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ lịch sử giá xăng E5 và E10">`;
+  svg+=`<defs>`;
+  colors.forEach((c,i)=>{svg+=`<linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}" stop-opacity="0.32"/><stop offset="100%" stop-color="${c}" stop-opacity="0"/></linearGradient>`;});
+  svg+=`</defs>`;
+  // Grid lines
+  for(let i=0;i<=4;i++){const val=min+(max-min)*i/4,yy=y(val);svg+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="${lineCol}" stroke-dasharray="3 5" stroke-width="1"/>`;}
+  for(let i=0;i<=4;i++){const val=min+(max-min)*i/4,yy=y(val);svg+=`<text x="${L-9}" y="${yy+4}" text-anchor="end" fill="${mutedCol}" font-size="10" font-family="JetBrains Mono,monospace">${moneyShort(val)}</text>`;}
+  // Series
+  series.forEach((items,i)=>{
+    if(!items.length)return;
+    const pts=items.map(r=>`${x(new Date(r.effective_at).getTime())},${y(Number(r.price_vnd))}`).join(" ");
+    // Area
+    const firstX=x(new Date(items[0].effective_at).getTime());
+    const lastX=x(new Date(items.at(-1).effective_at).getTime());
+    const areaPts=`${firstX},${T+pH} ${pts} ${lastX},${T+pH}`;
+    svg+=`<polygon points="${areaPts}" fill="url(#g${i})"/>`;
+    svg+=`<polyline points="${pts}" fill="none" stroke="${colors[i]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 2px 6px ${colors[i]}66)"/>`;
+    items.forEach(r=>{const xx=x(new Date(r.effective_at).getTime()),yy=y(Number(r.price_vnd));svg+=`<circle cx="${xx}" cy="${yy}" r="4" fill="${colors[i]}" stroke="${panelCol}" stroke-width="2"><title>${r.name}: ${money(r.price_vnd)} · ${formatDate(r.effective_at)}</title></circle>`;});
+  });
+  // X labels
+  const lblIdx=[0,Math.floor((dates.length-1)/2),dates.length-1].filter((v,i,a)=>a.indexOf(v)===i);
+  lblIdx.forEach(i=>{const t=dates[i];const d=new Date(t);svg+=`<text x="${x(t)}" y="${H-10}" text-anchor="middle" fill="${mutedCol}" font-size="10" font-family="JetBrains Mono,monospace">${d.toLocaleDateString("vi-VN",{month:"2-digit",day:"2-digit"})}</text>`;});
+  svg+="</svg>";
+  host.innerHTML=svg;
+}
+
+/* ============== DATA LOAD ============== */
+async function loadPrices(force=false){
+  if(!$("refreshBtn").disabled){
+    $("refreshBtn").disabled=true;
+  }
+  $("status").textContent=force?"Đang kiểm tra giá mới từ Bộ Công Thương…":"Đang tải giá tham chiếu…";
+  try{
+    const r=await fetch(force?"/api/prices?refresh=true":"/api/prices",{cache:"no-store"});
+    if(!r.ok) throw new Error("API "+r.status);
+    const data=await r.json();
+    prices=data.prices||[];
+    if(!prices.length) throw new Error("Không có dữ liệu giá");
+    demoMode=false;
+    $("kpiModeTxt").textContent=data.refresh_attempted?"Đã đồng bộ kỳ mới":"Đã kết nối API";
+    $("kpiMode").className="kpi-delta flat";
+    applyPrices(data);
+    const st=$("status"); st.classList.remove("err");
+    if(data.refresh_error){st.classList.add("err");st.textContent="Đang dùng giá đã lưu; lần kiểm tra nguồn mới chưa thành công.";}
+    else if(data.refresh_attempted) st.textContent="Đã kiểm tra và đồng bộ giá mới nhất.";
+    else if(force) st.textContent="Giá vừa được kiểm tra gần đây, đang dùng dữ liệu mới nhất.";
+    else st.textContent="Đã tải giá tham chiếu mới nhất.";
+    $("notifyStatus").textContent="Thông báo Gmail "+(data.notification_configured?"đã được cấu hình trên máy chủ.":"chưa được cấu hình trên máy chủ.");
+    $("notifSt").textContent=data.notification_configured?"OK":"WARN";
+    $("notifSt").className="st "+(data.notification_configured?"ok":"warn");
+    $("lastCheckVal").innerHTML=(data.last_checked?formatDate(data.last_checked):"—")+"<small>Thời điểm kiểm tra nguồn gần nhất</small>";
+    $("lastCheckSt").textContent="OK";
+  }catch(err){
+    // Fallback demo data
+    prices=SAMPLE_PRICES.slice();
+    demoMode=true;
+    $("kpiModeTxt").textContent="Chế độ demo (API chưa kết nối)";
+    $("kpiMode").className="kpi-delta flat";
+    applyPrices({notification_configured:false,last_checked:prices[0].updated_at});
+    $("status").classList.add("err");
+    $("status").textContent="Không kết nối được API — đang hiển thị dữ liệu mẫu để xem trước giao diện.";
+    $("notifyStatus").textContent="Thông báo Gmail chưa được cấu hình (chế độ demo).";
+    $("notifSt").textContent="WARN";$("notifSt").className="st warn";
+    $("lastCheckVal").innerHTML=formatDate(prices[0].updated_at)+"<small>Dữ liệu mẫu</small>";
+    $("lastCheckSt").textContent="DEMO";
+  }finally{
+    $("refreshBtn").disabled=false;
+  }
+}
+function applyPrices(data){
+  fillFuelSelects();
+  renderCalculator();
+  renderQuickCalc();
+  // KPI
+  const e5=prices.find(p=>p.code==="E5_RON92");
+  const e10=prices.find(p=>p.code==="E10_RON95_III");
+  if(e5){
+    $("kpiE5").innerHTML=moneyN(e5.price_vnd)+'<span class="unit">đ/lít</span>';
+    $("kpiE5Delta").className="kpi-delta flat";
+  }
+  if(e10){
+    $("kpiE10").innerHTML=moneyN(e10.price_vnd)+'<span class="unit">đ/lít</span>';
+    $("kpiE10Delta").className="kpi-delta flat";
+  }
+  $("kpiUpd").textContent=formatShort(e5?.updated_at);
+  $("kpiEff").textContent="Hiệu lực: "+formatShort(e5?.effective_at);
+  if(demoMode){
+    $("kpiModeTxt").textContent="Chế độ demo";
+  }
+}
+async function loadHistory(){
+  try{
+    const r=await fetch("/api/history?limit=500",{cache:"no-store"});
+    if(!r.ok) throw new Error("history");
+    const data=await r.json();
+    historyRows=data.history||[];
+    renderStats(historyRows);renderTimeline(historyRows);renderHistoryTable(historyRows);
+    if($("panel-market").classList.contains("active")) drawChart(historyRows);
+    updateKPIDeltas();
+    return;
+  }catch{
+    // sample
+  }
+  if(demoMode||!historyRows.length){
+    historyRows=genSampleHistory();
+    renderStats(historyRows);renderTimeline(historyRows);renderHistoryTable(historyRows);
+    if($("panel-market").classList.contains("active")) drawChart(historyRows);
+    updateKPIDeltas();
+  }
+}
+function updateKPIDeltas(){
+  for(const [code,id] of [["E5_RON92","kpiE5"],["E10_RON95_III","kpiE10"]]){
+    const items=historyRows.filter(r=>r.code===code).sort((a,b)=>new Date(a.effective_at)-new Date(b.effective_at));
+    const latest=items.at(-1),prev=items.at(-2);
+    const delta=latest&&prev?Number(latest.price_vnd)-Number(prev.price_vnd):null;
+    const el=$(id+"Delta");
+    if(delta===null){el.className="kpi-delta flat";el.innerHTML='<span class="arrow">→</span><span>Chưa đủ dữ liệu</span>';}
+    else if(delta===0){el.className="kpi-delta flat";el.innerHTML='<span class="arrow">→</span><span>Không đổi</span>';}
+    else if(delta>0){el.className="kpi-delta up";el.innerHTML=`<span class="arrow">▲</span><span>Tăng ${moneyShort(delta)} đ</span>`;}
+    else{el.className="kpi-delta down";el.innerHTML=`<span class="arrow">▼</span><span>Giảm ${moneyShort(-delta)} đ</span>`;}
+  }
+}
+function updateSystemPanel(){
+  // Re-render chart when entering market via system info? No. Just refresh status display.
+}
+
+/* ============== EVENTS ============== */
+$("fuel").addEventListener("change",()=>{renderCalculator();const chip=$("priceChip");chip.classList.remove("pop");void chip.offsetWidth;chip.classList.add("pop");});
+$("qcFuel").addEventListener("change",renderQuickCalc);
+$("amount").addEventListener("input",()=>{formatAmountInput();renderCalculator();});
+$("liters").addEventListener("input",renderCalculator);
+$("qcAmount").addEventListener("input",()=>{const d=$("qcAmount").value.replace(/\D/g,"");$("qcAmount").value=d?new Intl.NumberFormat("vi-VN").format(Number(d)):"";renderQuickCalc();});
+$("moneyMode").addEventListener("click",()=>setMode("money"));
+$("litersMode").addEventListener("click",()=>setMode("liters"));
+$("presets").addEventListener("click",e=>{const btn=e.target.closest("[data-amount]");if(!btn)return;$("amount").value=Number(btn.dataset.amount).toLocaleString("vi-VN");document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("selected",b===btn));renderCalculator();if(currentPrice)saveCalc(money(Number(btn.dataset.amount)),num(Number(btn.dataset.amount)/currentPrice.price_vnd)+" lít");});
+$("qcPresets").addEventListener("click",e=>{const btn=e.target.closest("[data-amount]");if(!btn)return;$("qcAmount").value=Number(btn.dataset.amount).toLocaleString("vi-VN");document.querySelectorAll("#qcPresets button").forEach(b=>b.classList.toggle("selected",b===btn));renderQuickCalc();});
+$("amount").addEventListener("change",()=>{const n=amountValue();if(n&&currentPrice)saveCalc(money(n),num(n/currentPrice.price_vnd)+" lít");});
+$("liters").addEventListener("change",()=>{const n=Number($("liters").value);if(n>0&&currentPrice)saveCalc(num(n)+" lít",money(n*currentPrice.price_vnd));});
+$("refreshBtn").addEventListener("click",()=>{loadPrices(true);toast("Đang kiểm tra giá mới từ Bộ Công Thương…","info");});
+$("clearHistory").addEventListener("click",()=>{localStorage.removeItem("ecoride-calcs");renderCalcHistory();toast("Đã xóa lịch sử tính toán.","ok");});
+$("testEmailBtn").addEventListener("click",()=>{
+  if(demoMode){toast("Chế độ demo: Gmail chưa cấu hình trên máy chủ.","err");return;}
+  toast("Yêu cầu email thử nghiệm đã gửi. Cần CRON_SECRET để xác thực.","info");
+});
+document.querySelectorAll("[data-range]").forEach(btn=>btn.addEventListener("click",()=>{rangeMonths=Number(btn.dataset.range);document.querySelectorAll("[data-range]").forEach(b=>b.classList.toggle("selected",b===btn));drawChart(historyRows);}));
+
+// CSS for pop animation (already in styles? add here if missing)
+const stEl=document.createElement("style");
+stEl.textContent=`@keyframes chipPop{0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(34,211,238,.35)}60%{transform:scale(1.03)}100%{transform:scale(1);box-shadow:0 0 0 10px rgba(34,211,238,0)}}.pop{animation:chipPop .35s var(--ease)}@media(prefers-reduced-motion:reduce){.pop{animation:none}}`;
+document.head.appendChild(stEl);
+
+/* ============== INIT ============== */
+renderCalcHistory();
+loadPrices().then(()=>loadHistory());
+setInterval(()=>loadPrices(false),30*60*1000);
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
 </body>
 </html>

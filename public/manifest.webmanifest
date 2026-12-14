@@ -1,12 +1,12 @@
 {
-  "name": "FuelWise Việt Nam - Tính tiền xăng",
-  "short_name": "FuelWise",
+  "name": "EcoRide Việt Nam - Tính tiền xăng",
+  "short_name": "EcoRide",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f2f5fa",
-  "theme_color": "#101a30",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
   "lang": "vi",
-  "description": "Tính tiền xăng, quy đổi số tiền thành số lít và theo dõi lịch sử giá.",
+  "description": "EcoRide Việt Nam — Tính tiền xăng, theo dõi biến động giá E5 RON92 và E10 RON95-III, nhận cảnh báo email khi giá đổi. Giao diện đa tab.",
   "icons": [
     {
       "src": "/icon.svg",

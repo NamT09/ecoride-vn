@@ -1,8 +1,8 @@
-# Deploy FuelWise Việt Nam bằng điện thoại
+# Deploy EcoRide Việt Nam bằng điện thoại
 
 1. Tạo PostgreSQL database trên Supabase hoặc Neon và lấy connection string.
 2. Upload **toàn bộ nội dung bên trong thư mục project** lên GitHub repository.
-3. Đảm bảo `index.html`, `app.js`, `style.css`, `manifest.webmanifest`, `sw.js`, `icon.svg` nằm ở root; thư mục `api/` cũng nằm ở root.
+3. Đảm bảo `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg` nằm ở root; thư mục `api/` cũng nằm ở root. (Frontend hiện self-contained trong `index.html` — không còn `app.js` / `style.css` riêng.)
 4. Vào Vercel → Add New → Project → import repository.
 5. Giữ Root Directory mặc định; không chọn thư mục `public`.
 6. Trong Environment Variables thêm:
