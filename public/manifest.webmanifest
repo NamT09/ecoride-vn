@@ -3,10 +3,10 @@
   "short_name": "EcoRide",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#100d0b",
-  "theme_color": "#100d0b",
+  "background_color": "#F4F6F0",
+  "theme_color": "#F4F6F0",
   "lang": "vi",
-  "description": "EcoRide — Chủ động nhiên liệu, tính tiền xăng, theo dõi giá E5 RON92 và E10 RON95-III, nhận cảnh báo qua email.",
+  "description": "EcoRide Việt Nam — Tính tiền xăng, theo dõi biến động giá E5 RON92 và E10 RON95-III, nhận cảnh báo email khi giá đổi. Giao diện đa tab.",
   "icons": [
     {
       "src": "/icon.svg",

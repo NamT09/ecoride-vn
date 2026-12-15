@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#100d0b">
-<meta name="description" content="EcoRide — Chủ động nhiên liệu, tự tin mọi hành trình. Tính tiền xăng, theo dõi giá nhiên liệu Việt Nam và nhận cảnh báo qua email.">
+<meta name="theme-color" content="#f5f6f0">
+<meta name="description" content="EcoRide Việt Nam — Tính tiền xăng, theo dõi biến động giá và nhận cảnh báo khi giá đổi. Giao diện đa tab, mượt 60fps.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<title>EcoRide — Chủ động nhiên liệu, tự tin mọi hành trình</title>
+<title>EcoRide Việt Nam · Tính tiền xăng thông minh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -573,102 +573,161 @@ table.data .chg-cell.flat{color:var(--muted)}
   .brand-text small{display:none}
 }
 
-/* ============================================================
-   ECORIDE — MOTIONSITES / EMBERS-INSPIRED CINEMATIC SYSTEM
-   Visual direction: nocturnal mobility, warm ivory, copper light.
-   ============================================================ */
-@font-face{font-family:"Archivo Wide";src:url('/assets/archivo-wide.woff2') format('woff2');font-weight:300 600;font-display:swap}
-@font-face{font-family:"Onest";src:url('/assets/onest.woff2') format('woff2');font-weight:400 600;font-display:swap}
+
+/* ==========================================================
+   ECORIDE MOBILITY DESIGN SYSTEM — visual redesign
+   ========================================================== */
 :root{
- --bg:#100d0b;--bg-2:#15110e;--panel:#1b1713;--panel-2:#241e19;--panel-3:#2b231d;
- --border:rgba(239,225,211,.12);--border-2:rgba(239,225,211,.22);
- --ink:#efe5da;--ink-2:#cbbcaf;--muted:#9b8d80;--muted-2:#75685e;
- --cyan:#d18b59;--cyan-soft:rgba(209,139,89,.13);
- --lime:#b6a16d;--lime-soft:rgba(182,161,109,.13);
- --amber:#e0a36e;--amber-soft:rgba(224,163,110,.14);
- --blue:#9b8877;--blue-soft:rgba(155,136,119,.14);
- --red:#cf7967;--red-soft:rgba(207,121,103,.12);
- --green:#9eaa83;--green-soft:rgba(158,170,131,.13);
- --grad-hero:linear-gradient(135deg,#17120f,#211812 55%,#11100e);
- --grad-cyan:linear-gradient(120deg,#e0a16e,#a75e37);
- --grad-lime:linear-gradient(120deg,#e6b98e,#bd784b);
- --grad-amber:linear-gradient(120deg,#e0a16e,#a75e37);
- --shadow-sm:0 5px 18px rgba(0,0,0,.22);--shadow:0 16px 42px rgba(0,0,0,.28);--shadow-lg:0 28px 80px rgba(0,0,0,.42);
- --radius:3px;--radius-sm:2px;--radius-xs:2px;--ease:cubic-bezier(.16,1,.3,1);--ease-spring:cubic-bezier(.16,1,.3,1);
- --font-display:"Archivo Wide","Onest",sans-serif;--font-body:"Onest",system-ui,sans-serif;
+  --bg:#F4F6F0;--bg-2:#EDF1E8;--panel:#FFFFFF;--panel-2:#F7F9F4;--panel-3:#EDF2E8;
+  --border:#E2E8DD;--border-2:#D2DDCC;--ink:#17251E;--ink-2:#43564A;--muted:#718076;--muted-2:#98A49A;
+  --cyan:#315F4D;--cyan-soft:rgba(49,95,77,.10);--lime:#B8D94B;--lime-soft:rgba(184,217,75,.18);
+  --amber:#B78337;--amber-soft:rgba(183,131,55,.12);--blue:#567B68;--blue-soft:rgba(86,123,104,.10);
+  --red:#C45E50;--red-soft:rgba(196,94,80,.10);--green:#27865C;--green-soft:rgba(39,134,92,.10);
+  --grad-hero:linear-gradient(125deg,#173D32 0%,#204C3B 58%,#315F4D 100%);
+  --grad-cyan:linear-gradient(135deg,#B8D94B,#D0E68A);--grad-lime:linear-gradient(120deg,#D4E89A,#B8D94B);--grad-amber:linear-gradient(135deg,#CDA45B,#B78337);
+  --shadow-sm:0 2px 8px rgba(23,37,30,.04);--shadow:0 12px 32px rgba(23,37,30,.07);--shadow-lg:0 24px 60px rgba(23,37,30,.12);
+  --radius:16px;--radius-sm:11px;--radius-xs:8px;--ease:cubic-bezier(.2,.7,.2,1);--ease-spring:cubic-bezier(.2,.8,.2,1);
+  --font-display:'Manrope',system-ui,sans-serif;--font-body:'Inter',system-ui,sans-serif;
 }
-html[data-theme="light"]{
- --bg:#eee8e0;--bg-2:#e7ded3;--panel:#f7f2eb;--panel-2:#eee6dc;--panel-3:#e7ddd1;
- --border:rgba(45,31,22,.14);--border-2:rgba(45,31,22,.24);--ink:#211a15;--ink-2:#51443a;--muted:#76685d;--muted-2:#998b7e;
- --cyan:#a85f36;--cyan-soft:rgba(168,95,54,.12);--lime:#8c7652;--lime-soft:rgba(140,118,82,.12);--amber:#b16a3d;--amber-soft:rgba(177,106,61,.12);--blue:#88705e;--blue-soft:rgba(136,112,94,.12);--green:#64754f;--green-soft:rgba(100,117,79,.12);
+html[data-theme="dark"]{
+  --bg:#101B16;--bg-2:#14231B;--panel:#1A2B21;--panel-2:#203329;--panel-3:#294234;
+  --border:#2B4335;--border-2:#3A5946;--ink:#EEF3E9;--ink-2:#CBD8CB;--muted:#9BAC9D;--muted-2:#748A79;
+  --cyan:#B8D94B;--cyan-soft:rgba(184,217,75,.12);--lime:#C8E66A;--lime-soft:rgba(200,230,106,.13);
+  --amber:#D6A653;--amber-soft:rgba(214,166,83,.13);--blue:#91B39C;--blue-soft:rgba(145,179,156,.12);
+  --red:#E17D6E;--red-soft:rgba(225,125,110,.12);--green:#75C69B;--green-soft:rgba(117,198,155,.12);
+  --grad-hero:linear-gradient(125deg,#10271E 0%,#18392A 58%,#254B36 100%);
+  --grad-cyan:linear-gradient(135deg,#B8D94B,#D0E68A);--grad-lime:linear-gradient(120deg,#D4E89A,#B8D94B);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.12);--shadow:0 12px 32px rgba(0,0,0,.18);--shadow-lg:0 24px 60px rgba(0,0,0,.24);
 }
-html,body{background:var(--bg);font-family:var(--font-body);letter-spacing:.005em}
-body{background-image:radial-gradient(ellipse 70% 38% at 50% -10%,rgba(173,104,61,.10),transparent 70%);background-attachment:fixed}
-h1,h2,h3,h4{font-family:var(--font-display);font-weight:400;letter-spacing:-.035em}
-::selection{background:#c77c4d;color:#160f0a}
-:focus-visible{outline:2px solid #d18b59;outline-offset:3px;border-radius:2px}
-.wrap{width:min(100% - 40px,1320px)}
-/* Navigation sits over the cinematic scene, then stays available while scrolling. */
-.nav{height:86px;--nav-h:86px;position:sticky;top:0;margin-bottom:-86px;background:linear-gradient(180deg,rgba(12,10,9,.78),rgba(12,10,9,.34));border:0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:100}
-.nav-inner{width:min(100% - 64px,1440px);height:86px;gap:24px}
-.brand{gap:12px}.brand-mark{width:42px;height:42px;border-radius:50%;background:transparent;color:#e9d8c8;box-shadow:none;border:1px solid rgba(237,220,202,.45);display:grid;place-items:center}
-.brand-mark::after{display:none}.brand-mark svg{width:31px;height:31px;fill:none;stroke:#e0a16e;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.brand-mark svg path:first-of-type{fill:#c47b4b;stroke:#c47b4b}
-.brand-text b{font-family:"Archivo Wide",sans-serif;font-weight:500;font-size:16px;letter-spacing:.12em;color:#f0e5da}.brand-text small{font-size:8px;letter-spacing:.26em;color:#b6a18f;margin-top:5px}
-.tabs{background:transparent;border:0;border-radius:0;padding:0;gap:clamp(18px,3.2vw,52px)}
-.tab-btn{padding:9px 0;border-radius:0;color:rgba(239,229,218,.66);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
-.tab-btn:hover,.tab-btn.active{color:#f0e5da}.tab-btn .badge{font-size:8px;background:rgba(209,139,89,.15);color:#e1a171;border-radius:0;letter-spacing:.1em}.tab-btn .badge.live{background:rgba(158,170,131,.15);color:#b6c18f}
-.tab-indicator{top:auto;bottom:0;height:1px;background:#d18b59;border:0;border-radius:0;box-shadow:0 0 12px rgba(209,139,89,.4);transition:left .65s cubic-bezier(.16,1,.3,1),width .65s cubic-bezier(.16,1,.3,1)}
-.nav-right{gap:14px}.theme-toggle{width:38px;height:38px;border-radius:50%;background:transparent;border:1px solid rgba(239,225,211,.24);color:#e6d5c4}.theme-toggle:hover{transform:rotate(12deg);color:#e3a06e;background:rgba(255,255,255,.05)}
-.nav-cta{border-radius:2px;background:#c77b4b;color:#160f0a;padding:12px 18px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;box-shadow:none}.nav-cta:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(199,123,75,.2)}
-/* Full-bleed cinematic hero. The photograph carries the scene; UI remains real HTML. */
-main.wrap{width:100%;max-width:none;padding:0;margin:0}
-.hero{width:100%;min-height:min(900px,100svh);height:clamp(720px,100svh,940px);margin:0;border-radius:0;padding:0;overflow:hidden;isolation:isolate;position:relative;background:#0d0b09 url('/assets/ecoride-night.webp') center 54%/cover no-repeat;background-size:auto 100%;animation:heroSceneSettle 2.2s .05s both cubic-bezier(.16,1,.3,1);box-shadow:none;color:#efe5da}
-.hero::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(10,9,8,.94) 0%,rgba(12,10,9,.83) 25%,rgba(12,10,9,.40) 52%,rgba(12,10,9,.08) 100%),linear-gradient(180deg,rgba(10,9,8,.20) 0%,transparent 45%,rgba(10,9,8,.25) 72%,#100d0b 100%);pointer-events:none}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,rgba(210,137,85,.72),transparent);z-index:2;opacity:.7}
-.hero-grid{display:none}.hero-scene-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 38% 70% at 78% 50%,transparent 10%,rgba(7,6,5,.20) 100%)}
-.hero-inner{position:relative;z-index:3;width:min(100% - 110px,1440px);height:100%;margin:0 auto;display:grid;grid-template-columns:minmax(500px, .9fr) 1.1fr;gap:3vw;align-items:center;padding:90px 0 125px}
-.hero-copy{max-width:720px;position:relative;z-index:4;margin-top:-25px}
-.hero-copy .eyebrow{display:inline-flex;align-items:center;gap:12px;padding:0;border:0;border-radius:0;background:none;color:#d99a6c;font-size:10px;font-weight:500;letter-spacing:.25em;margin-bottom:28px;text-transform:uppercase;animation:heroMaskIn .8s .1s both cubic-bezier(.16,1,.3,1)}
-.hero-copy .eyebrow .dot{width:5px;height:5px;background:#d18b59;box-shadow:0 0 14px #d18b59;animation:softPulse 2.4s infinite}
-.hero h1{font-family:"Archivo Wide",sans-serif;font-size:clamp(52px,6.3vw,94px);font-weight:400;line-height:1.02;letter-spacing:-.045em;color:#f0e7de;margin:0 0 24px;max-width:850px;animation:heroMaskIn 1s .22s both cubic-bezier(.16,1,.3,1)}
-.hero h1 .grad,.hero h1 .grad-2{background:none;-webkit-text-fill-color:initial;color:#d99868;font-style:italic;font-weight:400}
-.hero-sub{font-size:clamp(14px,1.15vw,16px);font-weight:400;line-height:1.8;color:rgba(239,229,218,.78);max-width:480px;margin-bottom:32px;animation:heroMaskIn .9s .38s both cubic-bezier(.16,1,.3,1)}
-.hero-cta{display:flex;align-items:center;gap:14px;animation:heroMaskIn .85s .52s both cubic-bezier(.16,1,.3,1)}
-.btn{border-radius:2px;padding:15px 22px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;transition:transform .35s cubic-bezier(.16,1,.3,1),background .35s,border-color .35s,color .35s}
-.btn-primary{background:#c47a4b;color:#140e0a;box-shadow:none}.btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(0,0,0,.25);background:#e0a16e}
-.btn-ghost{background:rgba(20,16,13,.24);border:1px solid rgba(239,225,211,.4);color:#efe5da}.btn-ghost:hover{background:rgba(239,225,211,.1);border-color:#d18b59;transform:translateY(-2px)}
-.hero-note{display:flex;align-items:center;gap:12px;margin-top:36px;color:rgba(239,229,218,.48);font-size:9px;letter-spacing:.2em;text-transform:uppercase;animation:heroMaskIn .8s .68s both}
-.hero-note-line{width:42px;height:1px;background:#c77b4b}
-.hero-visual{position:relative;height:100%;display:block;pointer-events:none}
-.hero-visual-ring{position:absolute;width:min(34vw,480px);height:min(34vw,480px);right:3%;top:48%;transform:translateY(-50%);border:1px solid rgba(225,157,105,.28);border-radius:50%;box-shadow:0 0 0 26px rgba(225,157,105,.025),0 0 0 54px rgba(225,157,105,.018);animation:ringIn 1.5s .5s both}
-.hero-visual-ring::before,.hero-visual-ring::after{content:"";position:absolute;border:1px solid rgba(225,157,105,.20);border-radius:50%;inset:12%}.hero-visual-ring::after{inset:25%;border-style:dashed;opacity:.6}
-.hero-visual-caption{position:absolute;right:3%;bottom:26%;padding:18px 22px;border-left:1px solid rgba(216,147,94,.7);background:linear-gradient(90deg,rgba(17,13,10,.55),transparent);display:flex;flex-direction:column;gap:9px;animation:heroMaskIn 1s .75s both}
-.hero-visual-caption small{font-size:8px;letter-spacing:.22em;color:#d18b59}.hero-visual-caption b{font-family:"Archivo Wide",sans-serif;font-size:17px;font-weight:400;line-height:1.35;color:#eee2d5}
-.hero-word{position:absolute;z-index:2;left:-1.8vw;bottom:-.20em;font-family:"Archivo Wide",sans-serif;font-size:clamp(190px,29vw,440px);font-weight:600;letter-spacing:-.085em;line-height:.82;color:rgba(239,229,218,.13);white-space:nowrap;pointer-events:none;mix-blend-mode:screen;animation:wordRise 1.8s .35s both cubic-bezier(.16,1,.3,1)}
-.hero-side-index{position:absolute;z-index:4;left:26px;top:36%;display:flex;flex-direction:column;align-items:center;gap:14px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;letter-spacing:.22em;color:rgba(239,229,218,.5)}.hero-side-index i{width:1px;height:54px;background:linear-gradient(#d18b59,transparent)}
-.hero-bottom-meta{position:absolute;z-index:5;left:0;right:0;bottom:38px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.2fr;gap:20px;width:min(100% - 110px,1440px);margin:auto;border-top:1px solid rgba(239,225,211,.23);padding-top:18px}
-.hero-bottom-meta>div{display:flex;align-items:center;gap:14px}.hero-bottom-meta b{font-family:"Archivo Wide",sans-serif;font-size:22px;font-weight:300;color:#d18b59}.hero-bottom-meta span{font-size:10px;line-height:1.45;color:rgba(239,229,218,.76);letter-spacing:.03em}.hero-bottom-meta .hero-scroll{justify-content:flex-end;gap:16px;color:rgba(239,229,218,.52);font-size:8px;letter-spacing:.2em}.hero-scroll i{width:42px;height:1px;background:#d18b59}
-@keyframes heroSceneSettle{from{background-size:auto 112%}to{background-size:auto 100%}}
-@keyframes heroMaskIn{from{opacity:0;transform:translateY(28px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:translateY(0);clip-path:inset(0 0 0 0)}}
-@keyframes wordRise{from{opacity:0;transform:translateY(12%)}to{opacity:1;transform:translateY(0)}}@keyframes ringIn{from{opacity:0;transform:translateY(-50%) scale(.86)}to{opacity:1;transform:translateY(-50%) scale(1)}}@keyframes softPulse{0%,100%{opacity:1}50%{opacity:.4}}
-/* The old KPI strip becomes a cinematic information rail, not generic SaaS tiles. */
-.kpi-strip{width:min(100% - 110px,1440px);margin:-1px auto 0;position:relative;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:rgba(25,20,16,.96);border:1px solid rgba(239,225,211,.16);border-top:1px solid rgba(209,139,89,.38);box-shadow:0 18px 55px rgba(0,0,0,.28)}
-.kpi{background:transparent;border:0;border-right:1px solid rgba(239,225,211,.12);border-radius:0;padding:22px 28px;min-height:105px}.kpi:last-child{border-right:0}.kpi:hover{transform:none;background:rgba(255,255,255,.035);border-color:rgba(239,225,211,.12)}.kpi::before{display:none}.kpi-label{font-size:9px;letter-spacing:.2em;color:#a79585}.kpi-value{font-family:"Archivo Wide",sans-serif;font-size:24px;font-weight:400;color:#f0e5da}.kpi-value .unit{font-family:"Onest",sans-serif;color:#b8a99b}.kpi-delta{font-size:10px;color:#c18b62}
-.tab-host{width:min(100% - 110px,1440px);margin:52px auto 64px;position:relative}.tab-panel{animation:panelReveal .85s cubic-bezier(.16,1,.3,1)}@keyframes panelReveal{from{opacity:0;transform:translateY(28px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-.panel{background:linear-gradient(145deg,rgba(34,27,21,.96),rgba(23,19,16,.98));border:1px solid rgba(239,225,211,.13);border-radius:2px;padding:30px;margin-bottom:22px;box-shadow:0 16px 45px rgba(0,0,0,.16)}
-.panel-head h2{font-family:"Archivo Wide",sans-serif;font-size:clamp(22px,2.2vw,31px);font-weight:400;letter-spacing:-.035em;color:#eee2d6}.panel-head .eyebrow{color:#d18b59;letter-spacing:.22em;font-size:9px}.panel-head .lead{color:#ad9d8e;font-size:13px}
-.pill{border-radius:2px;letter-spacing:.14em;font-size:9px;border:1px solid rgba(239,225,211,.14)}.pill.live{background:rgba(158,170,131,.1);color:#b5c091}.pill.cyan,.pill.blue{background:rgba(209,139,89,.1);color:#d69a6c}.pill.demo{background:rgba(224,163,110,.1);color:#e0a36e}
-.control,.select-wrap select{background:#100d0b;border:1px solid rgba(239,225,211,.18);border-radius:2px;color:#eee2d6;padding:14px 15px}.control:focus,.select-wrap select:focus{border-color:#d18b59;box-shadow:0 0 0 3px rgba(209,139,89,.12)}.qc-price{background:rgba(209,139,89,.08);border:1px solid rgba(209,139,89,.24);border-radius:2px}.qc-price b{color:#e0a16e}.amount-wrap input{font-family:"Archivo Wide",sans-serif;font-weight:400;font-size:25px}.qc-presets button,.calc-presets button{background:transparent;border:1px solid rgba(239,225,211,.18);border-radius:2px;color:#cbbcaf;padding:11px 12px;transition:all .3s cubic-bezier(.16,1,.3,1)}.qc-presets button:hover,.calc-presets button:hover,.qc-presets button.active,.calc-presets button.active{background:rgba(209,139,89,.15);border-color:#c77b4b;color:#f2dfce;transform:translateY(-2px)}
-.qc-result{border-radius:2px;background:linear-gradient(100deg,rgba(209,139,89,.15),rgba(209,139,89,.035));border:1px solid rgba(209,139,89,.24);padding:18px}.qc-result b,.big{font-family:"Archivo Wide",sans-serif;font-weight:400;color:#e0a16e}.qc-result small{color:#ad9d8e}.btn-soft{background:rgba(209,139,89,.09);border:1px solid rgba(209,139,89,.26);color:#e0a16e;border-radius:2px}.btn-soft:hover{background:rgba(209,139,89,.18);transform:translateY(-2px)}
-.history-item,.history-row,.timeline-item,.table-wrap,.chart-host,.chart-card,.stat-card{border-color:rgba(239,225,211,.13)}.history-item{background:rgba(255,255,255,.025);border-radius:2px}.history-item:hover{background:rgba(209,139,89,.06)}
-.chart-host{background:rgba(12,10,8,.38);border:1px solid rgba(239,225,211,.12);border-radius:2px;padding:18px}.table-wrap{border:1px solid rgba(239,225,211,.12);border-radius:2px;overflow:auto}table th{color:#c49a7c;background:rgba(209,139,89,.06);font-size:9px;letter-spacing:.15em;text-transform:uppercase}table td{border-color:rgba(239,225,211,.1);color:#cbbcaf}table tr:hover td{background:rgba(255,255,255,.025)}
-.footer{background:#0b0908;border-top:1px solid rgba(239,225,211,.16);margin-top:0;padding:60px 0 28px}.footer-brand p,.footer-col a{color:#9e9084}.footer-col h4{font-family:"Archivo Wide",sans-serif;font-weight:400;color:#eee2d6;letter-spacing:.12em}.footer-brand .socials a{background:#17120f;border-color:rgba(239,225,211,.16);border-radius:2px}.footer-brand .socials a:hover,.footer-col a:hover{color:#d18b59;border-color:#d18b59}
-.toast{background:#211a15;border:1px solid rgba(209,139,89,.32);border-radius:2px;color:#eee2d6}
-/* Mobile composition is rebuilt, not merely scaled down. */
-@media(max-width:1024px){.hero-inner{grid-template-columns:1fr .5fr;width:calc(100% - 80px)}.hero-copy{max-width:650px}.hero h1{font-size:clamp(48px,7vw,76px)}.hero-bottom-meta,.kpi-strip,.tab-host{width:calc(100% - 64px)}.hero-visual-ring{width:32vw;height:32vw}.hero-visual-caption{right:0}.nav-inner{width:calc(100% - 48px)}}
-@media(max-width:900px){.nav{height:74px;margin-bottom:-74px}.nav-inner{height:74px}.tabs{gap:16px}.tab-btn{font-size:9px;letter-spacing:.1em}.nav-cta{display:none}.hero{height:820px;min-height:820px;background-position:58% center}.hero-inner{width:calc(100% - 52px);grid-template-columns:1fr;padding:135px 0 170px;align-items:start}.hero-copy{max-width:620px;margin:0}.hero h1{font-size:clamp(48px,9vw,76px);max-width:650px}.hero-visual{display:none}.hero-word{font-size:36vw;bottom:-.12em}.hero-side-index{display:none}.hero-bottom-meta{width:calc(100% - 52px);grid-template-columns:repeat(4,1fr);bottom:28px;gap:10px}.hero-bottom-meta .hero-scroll{display:none}.hero-bottom-meta>div{gap:8px}.hero-bottom-meta b{font-size:18px}.hero-bottom-meta span{font-size:9px}.kpi-strip{width:calc(100% - 52px);grid-template-columns:repeat(2,1fr)}.kpi{border-bottom:1px solid rgba(239,225,211,.12)}.tab-host{width:calc(100% - 52px)}.footer{margin-top:20px}}
-@media(max-width:640px){.wrap{width:calc(100% - 32px)}.nav{height:68px;margin-bottom:-68px}.nav-inner{width:calc(100% - 32px);height:68px}.brand-mark{width:36px;height:36px}.brand-mark svg{width:27px}.brand-text b{font-size:13px}.brand-text small{font-size:7px}.nav-right{gap:8px}.theme-toggle,.nav-mobile-toggle{width:34px;height:34px;border-radius:50%}.tabs.mobile-open{top:68px;left:16px;right:16px;background:rgba(22,17,14,.98);border:1px solid rgba(239,225,211,.18);border-radius:2px;padding:8px;backdrop-filter:blur(14px)}.tabs.mobile-open .tab-btn{padding:13px 14px;font-size:11px}.hero{height:790px;min-height:790px;background-position:60% center}.hero::before{background:linear-gradient(90deg,rgba(10,9,8,.93),rgba(10,9,8,.70) 56%,rgba(10,9,8,.22)),linear-gradient(180deg,rgba(10,9,8,.28),transparent 35%,#100d0b 100%)}.hero-inner{width:calc(100% - 40px);padding:126px 0 175px}.hero-copy .eyebrow{font-size:8px;letter-spacing:.18em;margin-bottom:22px}.hero h1{font-size:clamp(40px,11vw,58px);line-height:1.08;margin-bottom:18px}.hero-sub{font-size:13px;max-width:360px;line-height:1.7;margin-bottom:24px}.hero-cta{gap:9px;align-items:stretch;flex-direction:column;width:min(100%,280px)}.hero-cta .btn{justify-content:center;padding:14px 16px;font-size:9px}.hero-note{margin-top:24px;font-size:8px}.hero-word{font-size:38vw;left:-4vw;bottom:-.08em}.hero-bottom-meta{width:calc(100% - 40px);grid-template-columns:repeat(2,1fr);gap:12px 16px;bottom:22px;padding-top:14px}.hero-bottom-meta>div{gap:10px}.hero-bottom-meta b{font-size:17px}.hero-bottom-meta span{font-size:9px}.kpi-strip{width:calc(100% - 32px);grid-template-columns:1fr 1fr}.kpi{padding:15px 14px;min-height:90px}.kpi-value{font-size:19px}.kpi-label{font-size:8px}.tab-host{width:calc(100% - 32px);margin:32px auto 44px}.panel{padding:18px 16px;margin-bottom:14px}.panel-head h2{font-size:22px}.home-grid{grid-template-columns:1fr}.qc-row{grid-template-columns:1fr}.qc-price{align-items:flex-start}.qc-presets{grid-template-columns:repeat(3,1fr)}.qc-presets button{padding:9px 5px;font-size:11px}.footer{padding:38px 0 24px}.footer .wrap{width:calc(100% - 32px)}}
-@media(prefers-reduced-motion:reduce){.hero{animation:none!important;background-size:cover!important}.hero-copy .eyebrow,.hero h1,.hero-sub,.hero-cta,.hero-note,.hero-word,.hero-visual-ring,.hero-visual-caption{animation:none!important}.hero-word{opacity:1}.tab-panel{animation:none!important}.btn,.tab-btn,.kpi{transition:none!important}}
+html{scroll-padding-top:calc(var(--nav-h) + 16px)}
+body{background:var(--bg);background-image:none;color:var(--ink);transition:background-color .25s,color .25s}
+.hero[hidden],.kpi-strip[hidden]{display:none!important}
+html[data-theme="light"] body{background-image:radial-gradient(ellipse 70% 36% at 50% -18%,rgba(184,217,75,.13),transparent 70%)}
+h1,h2,h3,h4{letter-spacing:-.035em}
+.wrap{width:min(100% - 48px,1320px)}
+.nav{height:72px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.brand{gap:10px}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:#B8D94B;color:#173D32;box-shadow:none;font-size:19px}
+.brand-mark::after{display:none}
+.brand-text b{font-size:15px;letter-spacing:.055em}
+.brand-text small{font-size:9px;letter-spacing:.2em;color:var(--muted)}
+.tabs{background:transparent;border:0;border-radius:0;padding:0;gap:5px}
+.tab-btn{padding:10px 13px;border-radius:9px;font-size:12.5px;font-weight:650;color:var(--muted)}
+.tab-btn .badge{background:var(--lime-soft);color:#617A25;border-radius:4px}
+html[data-theme="dark"] .tab-btn .badge{color:#D2E994}
+.tab-btn .badge.live{background:var(--green-soft);color:var(--green)}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--ink);background:var(--panel-3)}
+.tab-indicator{display:none}
+.nav-right{gap:9px}
+.theme-toggle,.nav-mobile-toggle{width:39px;height:39px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:var(--ink-2);box-shadow:none}
+.theme-toggle:hover{transform:none;color:var(--cyan);border-color:var(--border-2)}
+.nav-cta{padding:11px 17px;border-radius:9px;background:#B8D94B;color:#173D32;box-shadow:none;font-weight:800}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(104,137,42,.16)}
+.hero{margin-top:24px;min-height:420px;padding:54px 56px 46px;border-radius:18px;background:linear-gradient(115deg,#15392D 0%,#1C4937 55%,#315F4D 100%);box-shadow:none;overflow:hidden;isolation:isolate}
+.hero::before{background:radial-gradient(ellipse 45% 75% at 87% 50%,rgba(184,217,75,.13),transparent 70%),linear-gradient(90deg,rgba(8,24,17,.22),transparent 72%)}
+.hero-grid{opacity:.08;background-size:64px 64px;mask-image:linear-gradient(90deg,transparent,#000 65%)}
+.hero-inner{grid-template-columns:1.08fr .92fr;gap:20px;min-height:320px}
+.hero-copy{max-width:650px}
+.hero-copy .eyebrow{padding:0;margin:0 0 22px;border:0;background:none;border-radius:0;color:#D4E89A;font-size:10px;letter-spacing:.18em}
+.hero-copy .eyebrow .dot{width:7px;height:7px;background:#B8D94B;box-shadow:none;animation:none}
+.hero h1{font-size:clamp(38px,4.5vw,62px);line-height:1.07;letter-spacing:-.055em;font-weight:750;margin-bottom:18px;color:#F4F6EE;max-width:650px}
+.hero h1 .grad,.hero h1 .grad-2{background:none;-webkit-text-fill-color:#CDE58A;color:#CDE58A}
+.hero-sub{font-size:15px;line-height:1.75;color:rgba(240,246,235,.76);max-width:540px;margin-bottom:26px}
+.hero-cta{gap:10px}
+.btn{border-radius:9px;padding:13px 19px;font-size:13px;transition:transform .22s var(--ease),background .22s,border-color .22s}
+.btn-primary{background:#B8D94B;color:#183629;box-shadow:none}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(184,217,75,.16)}
+.btn-ghost{background:rgba(255,255,255,.055);border:1px solid rgba(240,246,235,.24);color:#F4F6EE}
+.btn-ghost:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+.hero-visual{height:320px;position:relative;display:flex;align-items:center;justify-content:center;overflow:visible}
+.mobility-scene{width:100%;height:100%;max-width:610px;overflow:visible;filter:drop-shadow(0 22px 26px rgba(5,20,13,.18));animation:sceneArrive 1.1s cubic-bezier(.16,1,.3,1) both}
+@keyframes sceneArrive{from{opacity:0;transform:translate3d(20px,10px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.scene-label{position:absolute;z-index:2;font-size:9px;font-weight:750;letter-spacing:.16em;color:#DCE9C5}
+.scene-label-top{top:8px;right:12px;display:flex;align-items:center;gap:8px}
+.scene-pulse{width:6px;height:6px;border-radius:50%;background:#B8D94B;box-shadow:0 0 0 4px rgba(184,217,75,.12)}
+.scene-price{position:absolute;right:2px;bottom:30px;display:flex;align-items:center;gap:11px;padding:11px 15px;background:rgba(241,246,231,.96);border:1px solid rgba(255,255,255,.5);border-radius:10px;color:#183629;box-shadow:0 12px 28px rgba(7,24,16,.18);animation:priceFloat 5s ease-in-out infinite}
+.scene-price-icon{width:30px;height:30px;display:grid;place-items:center;background:#E6EFCF;color:#315F4D;border-radius:8px;font-size:16px;font-weight:800}
+.scene-price small{display:block;font-size:8px;font-weight:800;letter-spacing:.12em;color:#71816A;margin-bottom:2px}
+.scene-price b{font-size:12px;font-weight:800}
+.scene-caption{position:absolute;left:12px;bottom:12px;font-size:8px;font-weight:750;letter-spacing:.14em;color:rgba(240,246,235,.55)}
+.scene-caption span{color:#B8D94B;padding:0 4px}
+@keyframes priceFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.kpi-strip{margin-top:18px;gap:0;background:var(--panel);border:1px solid var(--border);border-radius:13px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.kpi{border:0;border-right:1px solid var(--border);border-radius:0;background:transparent;padding:18px 21px;min-width:0}
+.kpi:last-child{border-right:0}
+.kpi:hover{transform:none;background:var(--panel-2);border-color:var(--border)}
+.kpi::before{display:none}
+.kpi-label{font-size:9px;letter-spacing:.13em;color:var(--muted);margin-bottom:9px}
+.kpi-value{font-size:23px;font-weight:800;letter-spacing:-.045em}
+.kpi-value .unit{font-size:11px;color:var(--muted);font-weight:600}
+.kpi-delta{font-size:10.5px;margin-top:8px}
+.tab-host{margin-top:25px;margin-bottom:48px;min-height:300px}
+.tab-panel{animation:tabIn .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes tabIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:25px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.panel-head{margin-bottom:21px}
+.panel-head h2{font-size:21px;letter-spacing:-.04em}
+.panel-head .eyebrow{font-size:9px;letter-spacing:.16em;color:var(--muted);margin-bottom:7px}
+.panel-head .lead{font-size:12.5px;line-height:1.7;color:var(--muted)}
+.pill{font-size:9px;letter-spacing:.08em;border-radius:5px;padding:7px 9px}
+.pill.live .dot{box-shadow:none;animation:none}
+.control,.select-wrap select{border-radius:9px;background:var(--panel-2);border-color:var(--border-2);color:var(--ink);padding:13px 14px;font-size:14px}
+.control:focus,.select-wrap select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-soft)}
+.qc-price{background:var(--lime-soft);border-color:rgba(127,157,49,.16);border-radius:9px}
+.qc-price b{color:var(--cyan)}
+.qc-presets button,.calc-presets button{border-radius:8px;background:var(--panel-2);border-color:var(--border);color:var(--ink-2);padding:11px 7px}
+.qc-presets button:hover,.qc-presets button.selected,.calc-presets button:hover,.calc-presets button.selected{background:var(--lime-soft);color:var(--ink);border-color:#B8D94B}
+.qc-result{background:#EDF4E5;border:1px solid #DCE8CE;border-radius:10px}
+html[data-theme="dark"] .qc-result{background:#263B2C;border-color:#3B5942}
+.qc-result .ico{background:#DDE9C9;color:#315F4D}
+html[data-theme="dark"] .qc-result .ico{background:#36533C;color:#D5E99A}
+.qc-result b{font-size:29px;color:#1D3C2D}
+html[data-theme="dark"] .qc-result b{color:var(--ink)}
+.kpi-delta.up{color:var(--red)}.kpi-delta.down{color:var(--green)}
+.tab-btn:focus-visible,.btn:focus-visible,.nav-cta:focus-visible{outline-color:#789D43}
+.footer{margin-top:52px;padding:42px 0 24px;background:var(--bg-2);border-top:1px solid var(--border)}
+.footer-top{gap:36px}
+.footer-brand .socials a{border-radius:8px;background:var(--panel);border-color:var(--border)}
+.footer-brand .socials a:hover{color:var(--cyan);border-color:var(--cyan);transform:translateY(-1px)}
+.footer-col h4{font-size:9px;letter-spacing:.16em}
+.footer-col a:hover{color:var(--cyan)}
+.footer-bottom{font-size:10.5px}
+.toast{border-radius:10px;box-shadow:var(--shadow-lg)}
+/* Keep charts, tables and technical status legible in both themes. */
+.table-wrap,.history-table-wrap{border-color:var(--border)}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:1024px){
+ .hero{padding:38px 34px 32px}.hero-inner{grid-template-columns:1fr .85fr;gap:10px}.hero-visual{height:260px;order:0}
+ .home-grid,.calc-layout,.alerts-grid,.sys-grid{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+ .wrap{width:min(100% - 32px,720px)}
+ .nav{height:66px}.tabs{gap:0}
+ .tabs.mobile-open{top:65px;left:16px;right:16px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg)}
+ .tabs.mobile-open .tab-btn{padding:12px 14px;border-radius:8px}
+ .tabs.mobile-open .tab-btn.active{background:var(--panel-3)}
+ .hero{margin-top:16px;padding:30px 24px 25px;border-radius:14px}
+ .hero-inner{grid-template-columns:1fr;gap:12px}.hero-visual{height:240px;order:-1;margin:0 -4px}
+ .hero-copy .eyebrow{margin-bottom:14px}.hero h1{font-size:clamp(36px,7vw,48px)}.hero-sub{font-size:13.5px;margin-bottom:20px}
+ .scene-price{right:5px;bottom:18px}.scene-label-top{right:10px;top:0}
+ .kpi-strip{grid-template-columns:repeat(2,1fr)}.kpi{border-bottom:1px solid var(--border)}.kpi:nth-child(2){border-right:0}.kpi:nth-child(3),.kpi:nth-child(4){border-bottom:0}
+ .panel{padding:20px}.footer-top{grid-template-columns:1fr 1fr;gap:22px}.footer-brand{grid-column:1/-1}
+}
+@media(max-width:520px){
+ .wrap{width:calc(100% - 28px)}.nav{height:62px}.brand-mark{width:36px;height:36px;border-radius:10px}.brand-text b{font-size:13px}.nav-right{gap:7px}.theme-toggle,.nav-mobile-toggle{width:36px;height:36px}
+ .hero{padding:22px 18px 22px}.hero-visual{height:195px;margin:0 -10px}.mobility-scene{width:112%;max-width:none}.scene-label-top{font-size:7px;right:12px}.scene-price{right:4px;bottom:11px;padding:8px 10px;gap:7px}.scene-price-icon{width:25px;height:25px}.scene-price small{font-size:7px}.scene-price b{font-size:10px}.scene-caption{font-size:6.5px;left:10px;bottom:7px}
+ .hero-copy .eyebrow{font-size:8px;letter-spacing:.13em}.hero h1{font-size:clamp(32px,9vw,40px);margin-bottom:12px}.hero-sub{font-size:12px;line-height:1.65}.hero-cta .btn{padding:11px 13px;font-size:11px}
+ .kpi-strip{margin-top:12px}.kpi{padding:13px 14px}.kpi-label{font-size:8px}.kpi-value{font-size:19px}.kpi-value .unit{font-size:9px}.kpi-delta{font-size:9px}
+ .tab-host{margin-top:16px}.panel{padding:16px;border-radius:11px}.panel-head h2{font-size:18px}.panel-head .lead{font-size:11.5px}
+ .qc-result{padding:14px}.qc-result b{font-size:24px}.qc-presets{gap:6px}.qc-presets button{font-size:11px;padding:10px 4px}
+ .footer-top{grid-template-columns:1fr;gap:20px}.footer-brand{grid-column:auto}.footer{padding-top:30px}.footer-bottom{font-size:9.5px}
+ .toast-wrap{left:12px;right:12px;bottom:12px}.toast{min-width:0;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .mobility-scene,.scene-price{animation:none!important}
+}
 
 </style>
 </head>
@@ -678,15 +737,15 @@ main.wrap{width:100%;max-width:none;padding:0;margin:0}
 <nav class="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="#home" data-tab="home" aria-label="EcoRide trang chủ">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="16"/><path d="M15 29c8-1 14-7 17-16 2 10-2 19-12 22-4 1-7-1-5-6Z"/><path d="M17 31c4-5 8-9 13-13"/></svg></span>
-      <span class="brand-text"><b>ECORIDE</b><small>FUEL INTELLIGENCE</small></span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"><path d="M19.5 4.5C11.2 4.4 5.4 7.2 5.1 13.1c-.1 2.5 1.7 4.3 4.2 4.2 5.9-.3 8.7-6.1 8.7-12.8Z" fill="currentColor"/><path d="M4 20c2.8-4.4 6.4-7.4 11.1-10.1" stroke="#315F4D" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      <span class="brand-text"><b>ECORIDE</b><small>VIỆT NAM</small></span>
     </a>
     <div class="tabs" id="tabs" role="tablist" aria-label="Điều hướng chính">
       <span class="tab-indicator" id="tabIndicator"></span>
       <button class="tab-btn active" data-tab="home" role="tab"><span>Trang chủ</span></button>
-      <button class="tab-btn" data-tab="calc" role="tab"><span>Máy tính</span></button>
-      <button class="tab-btn" data-tab="market" role="tab"><span>Giá nhiên liệu</span><span class="badge">CHART</span></button>
-      <button class="tab-btn" data-tab="alerts" role="tab"><span>Email alerts</span><span class="badge live">EMAIL</span></button>
+      <button class="tab-btn" data-tab="calc" role="tab"><span>Tính tiền</span></button>
+      <button class="tab-btn" data-tab="market" role="tab"><span>Thị trường</span><span class="badge">CHART</span></button>
+      <button class="tab-btn" data-tab="alerts" role="tab"><span>Cảnh báo</span><span class="badge live">EMAIL</span></button>
       <button class="tab-btn" data-tab="system" role="tab"><span>Hệ thống</span></button>
     </div>
     <div class="nav-right">
@@ -700,33 +759,61 @@ main.wrap{width:100%;max-width:none;padding:0;margin:0}
 <main class="wrap">
 
 <!-- ============== HERO ============== -->
-<section class="hero" aria-label="EcoRide — chủ động nhiên liệu">
-  <div class="hero-grid" aria-hidden="true"></div>
-  <div class="hero-scene-shade" aria-hidden="true"></div>
-  <div class="hero-side-index" aria-hidden="true"><span>ECORIDE / 01</span><i></i><span>VIETNAM MOBILITY</span></div>
+<section class="hero">
+  <div class="hero-grid"></div>
   <div class="hero-inner">
     <div class="hero-copy">
-      <span class="eyebrow"><span class="dot"></span> NỀN TẢNG NHIÊN LIỆU VIỆT NAM</span>
-      <h1>Chủ động nhiên liệu.<br/>Tự tin <span class="grad">mọi hành trình.</span></h1>
-      <p class="hero-sub">Tính nhanh số tiền thành số lít, theo dõi giá E5 RON92 và E10 RON95-III, rồi nắm bắt mọi thay đổi qua email.</p>
+      <span class="eyebrow"><span class="dot"></span>CÔNG CỤ NHIÊN LIỆU VIỆT NAM</span>
+      <h1>Đổ xăng <span class="grad">thông minh</span>.<br>Chi tiêu <span class="grad-2">chủ động</span>.</h1>
+      <p class="hero-sub">Tính nhanh số tiền thành số lít, theo dõi biến động giá E5 RON92 &amp; E10 RON95-III theo kỳ điều hành của Bộ Công Thương, và nhận cảnh báo qua email mỗi khi giá đổi.</p>
       <div class="hero-cta">
-        <button class="btn btn-primary" data-tab="calc">Bắt đầu tính tiền <span aria-hidden="true">↗</span></button>
-        <button class="btn btn-ghost" data-tab="market">Khám phá giá nhiên liệu <span aria-hidden="true">→</span></button>
+        <button class="btn btn-primary" data-tab="calc">Bắt đầu tính tiền →</button>
+        <button class="btn btn-ghost" data-tab="market">Xem biểu đồ giá</button>
       </div>
-      <div class="hero-note"><span class="hero-note-line"></span><span>Designed for everyday journeys</span></div>
     </div>
-    <div class="hero-visual" aria-hidden="true">
-      <div class="hero-visual-ring"></div>
-      <div class="hero-visual-caption"><small>FIELD NOTES / 001</small><b>Everyday mobility.<br/>Smarter fuel decisions.</b></div>
+    <div class="hero-visual" aria-label="Minh họa trạm nhiên liệu và hành trình di chuyển" role="img">
+      <div class="scene-label scene-label-top"><span class="scene-pulse"></span> MOBILITY, MADE CLEAR</div>
+      <svg class="mobility-scene" viewBox="0 0 620 390" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="sceneSky" x1="310" y1="0" x2="310" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#365C49"/><stop offset="1" stop-color="#183B30"/></linearGradient>
+          <linearGradient id="canopy" x1="110" y1="95" x2="530" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#D8E6B8"/><stop offset="1" stop-color="#AFCB75"/></linearGradient>
+          <linearGradient id="road" x1="310" y1="250" x2="310" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#29483B"/><stop offset="1" stop-color="#122B23"/></linearGradient>
+          <filter id="sceneShadow" x="0" y="0" width="620" height="430" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="12"/></filter>
+        </defs>
+        <ellipse cx="332" cy="340" rx="245" ry="28" fill="#071B14" opacity=".42" filter="url(#sceneShadow)"/>
+        <path d="M0 275C105 247 183 256 270 272C375 291 473 252 620 268V390H0V275Z" fill="url(#road)"/>
+        <path d="M25 310C158 286 251 304 350 319C444 333 522 300 620 307" stroke="#B7D56C" stroke-opacity=".45" stroke-width="2" stroke-dasharray="8 13"/>
+        <path d="M102 128L146 93H491L544 128L531 148H113L102 128Z" fill="url(#canopy)"/>
+        <path d="M124 149H520V165H124V149Z" fill="#DCE9C2"/>
+        <path d="M151 165V274M493 165V274" stroke="#C8D8AA" stroke-width="12"/>
+        <path d="M166 178H478V263H166V178Z" fill="#254638" opacity=".78"/>
+        <path d="M183 195H460" stroke="#A9C86A" stroke-width="2" stroke-opacity=".7"/>
+        <path d="M202 263V210H248V263M392 263V210H438V263" stroke="#A9C86A" stroke-opacity=".4" stroke-width="2"/>
+        <g transform="translate(286 171)">
+          <rect x="0" y="0" width="76" height="118" rx="12" fill="#F1F3E9"/>
+          <rect x="10" y="12" width="56" height="45" rx="6" fill="#244A39"/>
+          <rect x="18" y="20" width="40" height="4" rx="2" fill="#B8D94B"/>
+          <rect x="18" y="29" width="27" height="3" rx="1.5" fill="#DDE8C9" opacity=".8"/>
+          <rect x="18" y="37" width="34" height="3" rx="1.5" fill="#DDE8C9" opacity=".5"/>
+          <rect x="25" y="70" width="26" height="32" rx="4" fill="#DDE7D0"/>
+          <path d="M66 27C91 27 87 61 87 77V94" stroke="#E9EFE0" stroke-width="5" stroke-linecap="round"/>
+          <path d="M87 94L92 105" stroke="#B8D94B" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(55 225)" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="55" cy="77" r="31" stroke="#E5EBDD" stroke-width="5"/><circle cx="172" cy="77" r="31" stroke="#E5EBDD" stroke-width="5"/>
+          <path d="M55 77L91 37L124 77H55ZM91 37H136L172 77M124 77L142 43" stroke="#B8D94B" stroke-width="7"/>
+          <path d="M130 40H151L164 50M83 34H105" stroke="#E5EBDD" stroke-width="5"/>
+          <path d="M96 32L107 17H139L151 38" stroke="#B8D94B" stroke-width="6"/>
+          <path d="M88 37L77 24" stroke="#E5EBDD" stroke-width="5"/>
+          <path d="M144 39L155 24" stroke="#E5EBDD" stroke-width="5"/>
+        </g>
+        <circle cx="510" cy="66" r="28" fill="#B8D94B" opacity=".12"/>
+        <circle cx="510" cy="66" r="16" fill="#B8D94B" opacity=".22"/>
+        <path d="M510 57V75M501 66H519" stroke="#D8E8A8" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="scene-price"><span class="scene-price-icon">↗</span><span><small>CHI PHÍ HÀNH TRÌNH</small><b>Tính rõ từng lít</b></span></div>
+      <div class="scene-caption">DI CHUYỂN CHỦ ĐỘNG <span>·</span> CHI TIÊU THÔNG MINH</div>
     </div>
-  </div>
-  <div class="hero-word" aria-hidden="true">ECORIDE</div>
-  <div class="hero-bottom-meta">
-    <div><b>01</b><span>Giá nhiên liệu<br/>minh bạch</span></div>
-    <div><b>02</b><span>Chi phí luôn<br/>chủ động</span></div>
-    <div><b>03</b><span>Lịch sử tính toán<br/>rõ ràng</span></div>
-    <div><b>04</b><span>Cập nhật qua<br/>email</span></div>
-    <div class="hero-scroll"><span>SCROLL TO EXPLORE</span><i></i></div>
   </div>
 </section>
 
@@ -949,8 +1036,8 @@ main.wrap{width:100%;max-width:none;padding:0;margin:0}
       </div>
       <div id="chart" class="chart-host" aria-live="polite"><div class="chart-empty">Đang tải lịch sử giá…</div></div>
       <div class="chart-legend">
-        <span><i style="background:#d18b59"></i>E5 RON92</span>
-        <span><i style="background:#b6a16d"></i>E10 RON95-III</span>
+        <span><i style="background:#22d3ee"></i>E5 RON92</span>
+        <span><i style="background:#a3e635"></i>E10 RON95-III</span>
       </div>
       <p class="fine">Biểu đồ sử dụng các kỳ giá đã được lưu trong hệ thống. Dữ liệu chỉ bắt đầu từ thời điểm ứng dụng có lịch sử.</p>
     </div>
@@ -1086,8 +1173,8 @@ main.wrap{width:100%;max-width:none;padding:0;margin:0}
           <span class="tech-chip"><span class="d" style="background:#3b5fff"></span>PostgreSQL</span>
           <span class="tech-chip"><span class="d" style="background:#000"></span>Vercel</span>
           <span class="tech-chip"><span class="d" style="background:#fbbf24"></span>BeautifulSoup</span>
-          <span class="tech-chip"><span class="d" style="background:#d18b59"></span>psycopg</span>
-          <span class="tech-chip"><span class="d" style="background:#b6a16d"></span>SMTP SSL</span>
+          <span class="tech-chip"><span class="d" style="background:#22d3ee"></span>psycopg</span>
+          <span class="tech-chip"><span class="d" style="background:#a3e635"></span>SMTP SSL</span>
           <span class="tech-chip"><span class="d" style="background:#f87171"></span>Cron</span>
         </div>
       </div>
@@ -1121,7 +1208,7 @@ main.wrap{width:100%;max-width:none;padding:0;margin:0}
     <div class="footer-top">
       <div class="footer-brand">
         <a class="brand" href="#home" data-tab="home">
-          <span class="brand-mark">E</span>
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"><path d="M19.5 4.5C11.2 4.4 5.4 7.2 5.1 13.1c-.1 2.5 1.7 4.3 4.2 4.2 5.9-.3 8.7-6.1 8.7-12.8Z" fill="currentColor"/><path d="M4 20c2.8-4.4 6.4-7.4 11.1-10.1" stroke="#315F4D" stroke-width="1.5" stroke-linecap="round"/></svg></span>
           <span class="brand-text"><b>ECORIDE</b><small>VIỆT NAM</small></span>
         </a>
         <p>Công cụ tính tiền xăng &amp; theo dõi biến động giá nhiên liệu Việt Nam. Dữ liệu tham chiếu từ Bộ Công Thương, không phải giá cam kết tại cây xăng.</p>
@@ -1215,6 +1302,9 @@ function moveIndicator(btn){
 }
 function setTab(name){
   document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+  const isHome=name==="home";
+  document.querySelector(".hero").hidden=!isHome;
+  document.querySelector(".kpi-strip").hidden=!isHome;
   const panel=document.getElementById("panel-"+name);
   if(panel) panel.classList.add("active");
   tabBtns.forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
@@ -1247,15 +1337,17 @@ $("themeBtn").addEventListener("click",()=>{
   const html=document.documentElement;
   const next=html.getAttribute("data-theme")==="dark"?"light":"dark";
   html.setAttribute("data-theme",next);
-  $("themeBtn").textContent=next==="dark"?"☾":"☀";
+  $("themeBtn").textContent=next==="dark"?"☀":"☾";
   $("themeBtn").title=next==="dark"?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối";
   localStorage.setItem("ecoride-theme",next);
-  document.querySelector('meta[name="theme-color"]').setAttribute("content",next==="dark"?"#100d0b":"#eee8e0");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",next==="dark"?"#101B16":"#F4F6F0");
   if(historyRows.length) drawChart(historyRows);
 });
-if(localStorage.getItem("ecoride-theme")==="light"){
-  document.documentElement.setAttribute("data-theme","light");
-  $("themeBtn").textContent="☀";
+const savedTheme=localStorage.getItem("ecoride-theme");
+if(savedTheme==="dark"||savedTheme==="light"){
+  document.documentElement.setAttribute("data-theme",savedTheme);
+  $("themeBtn").textContent=savedTheme==="dark"?"☀":"☾";
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",savedTheme==="dark"?"#101B16":"#F4F6F0");
 }
 
 /* ============== TOAST ============== */
@@ -1432,7 +1524,7 @@ function drawChart(rows){
   const filtered=rows.filter(r=>new Date(r.effective_at)>=cutoff);
   if(!filtered.length){host.innerHTML=`<div class="chart-empty">Chưa có dữ liệu lịch sử trong khoảng thời gian này.<br>Dữ liệu sẽ xuất hiện sau các kỳ cập nhật giá tiếp theo.</div>`;return;}
   const codes=["E5_RON92","E10_RON95_III"];
-  const colors=["#d18b59","#b6a16d"];
+  const colors=["#22d3ee","#a3e635"];
   const series=codes.map(code=>filtered.filter(r=>r.code===code).sort((a,b)=>new Date(a.effective_at)-new Date(b.effective_at)));
   const all=series.flat();
   if(!all.length){host.innerHTML='<div class="chart-empty">Chưa có dữ liệu biểu đồ.</div>';return;}
@@ -1443,10 +1535,10 @@ function drawChart(rows){
   const x=t=>L+(dates.length===1?pW/2:(dates.indexOf(t)/(dates.length-1))*pW);
   const y=v=>T+(max-v)/(max-min||1)*pH;
   const theme=document.documentElement.getAttribute("data-theme");
-  const lineCol=theme==="light"?"#d8cbbf":"#49392e";
-  const mutedCol=theme==="light"?"#78695c":"#9b8d80";
-  const panelCol=theme==="light"?"#f7f2eb":"#1b1713";
-  const guideCol=theme==="light"?"#9b8877":"#cbbcaf";
+  const lineCol=theme==="light"?"#d3dcec":"#283353";
+  const mutedCol=theme==="light"?"#6b7896":"#7a89a8";
+  const panelCol=theme==="light"?"#ffffff":"#0f172a";
+  const guideCol=theme==="light"?"#465680":"#aebbd6";
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ lịch sử giá xăng E5 và E10">`;
   svg+=`<defs>`;
   colors.forEach((c,i)=>{svg+=`<linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}" stop-opacity="0.32"/><stop offset="100%" stop-color="${c}" stop-opacity="0"/></linearGradient>`;});

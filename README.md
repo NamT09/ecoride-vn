@@ -7,7 +7,7 @@
 ```text
 ├── api/index.py            # FastAPI backend (giữ nguyên)
 ├── index.html              # Frontend self-contained (CSS+JS inline, đa tab)
-├── sw.js                   # Service worker (cache v3, cinematic assets)
+├── sw.js                   # Service worker (cache v2)
 ├── manifest.webmanifest    # PWA manifest (EcoRide)
 ├── icon.svg
 ├── public/                 # Bản frontend đồng bộ để tương thích
@@ -19,7 +19,7 @@
 └── REDESIGN.md             # Nhật ký thay đổi UI/UX so với bản gốc
 ```
 
-Frontend hiện tại là một file `index.html` duy nhất (inline CSS + JS, không build step). Không còn `style.css` / `app.js` riêng — toàn bộ giao diện gói gọn trong `index.html`.
+Frontend hiện tại là một file `index.html` duy nhất (inline CSS + JS, không build step). Không còn `style.css` / `app.js` riêng — toàn bộ giao diện gói gọn trong `index.html`. Bản UI hiện dùng theme **EcoRide Mobility**: forest green/lime, light mode mặc định, minh họa trạm nhiên liệu SVG và chuyển động tiết chế; dark mode vẫn được hỗ trợ.
 
 ## Giao diện đa tab
 
@@ -34,14 +34,6 @@ Bản redesign chia tính năng thành 5 tab (xem `REDESIGN.md` để biết chi
 | **Hệ thống** | DevOps view: health card API/DB/Cron, thông số triển khai, methodology |
 
 Dark/light mode lưu theo thiết bị. Responsive: desktop ≥ 900px dùng navbar ngang, mobile < 900px dùng hamburger menu.
-
-## Cinematic visual system (MotionSites-inspired)
-
-- Hero full-bleed dùng ảnh trạm xăng/xe máy EcoRide được tạo riêng (`assets/ecoride-night.webp`).
-- Bố cục, typography mask reveal, oversized wordmark, warm ivory/copper palette và motion easing được chuyển thể từ file tham chiếu `forge-gate.html` (Embers Foundry).
-- Hai font Archivo Wide và Onest được lưu local trong `assets/`.
-- Không dùng video frame-cache/WebCodecs: app giữ scroll và điều hướng đa tab để bảo toàn khả năng sử dụng.
-- `public/index.html`, `public/sw.js` và `public/assets/` được đồng bộ với bản root.
 
 ## Chức năng
 
