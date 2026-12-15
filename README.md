@@ -19,7 +19,7 @@
 └── REDESIGN.md             # Nhật ký thay đổi UI/UX so với bản gốc
 ```
 
-Frontend hiện tại là một file `index.html` duy nhất (inline CSS + JS, không build step). Không còn `style.css` / `app.js` riêng — toàn bộ giao diện gói gọn trong `index.html`.
+Frontend hiện tại là một file `index.html` duy nhất (inline CSS + JS, không build step). Không còn `style.css` / `app.js` riêng — toàn bộ giao diện gói gọn trong `index.html`. Bản UI hiện dùng theme **EcoRide Mobility**: forest green/lime, light mode mặc định, minh họa trạm nhiên liệu SVG và chuyển động tiết chế; dark mode vẫn được hỗ trợ.
 
 ## Giao diện đa tab
 

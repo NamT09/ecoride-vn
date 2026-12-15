@@ -98,3 +98,34 @@ Nếu muốn giữ brand FuelWise thay vì EcoRide, chỉ cần trong `index.htm
 - Đổi brand mark `E` → `F` và text `ECORIDE` → `FUELWISE`
 - Đổi `manifest.webmanifest`: name/short_name về FuelWise, theme_color `#101a30`, background_color `#f2f5fa`
 - Đổi `sw.js`: cache name về `fuelwise-static-v2`
+
+## Bản redesign #5 — EcoRide Mobility / Automotive
+
+### Định hướng thị giác
+- Chuyển giao diện từ dark neon/cyan/blue và orbit sci-fi sang **Modern Mobility / Automotive / Fintech**.
+- Light mode là mặc định: nền off-white, surface trắng, forest green và lime làm màu nhận diện; dark mode dùng tông xanh rừng sâu.
+- Giảm gradient, glow, shadow nặng, card bo tròn quá mức và hiệu ứng trang trí không phục vụ tác vụ.
+- Điều chỉnh typography, border, radius, spacing, tab active state, KPI strip, form controls, buttons, footer và responsive breakpoints.
+
+### Hero mới
+- Thay cụm orbit + icon cây xăng bằng minh họa SVG vector tự dựng: canopy trạm nhiên liệu, trụ bơm, xe máy và đường hành trình.
+- Thêm scene label, price callout và caption theo định hướng mobility.
+- Animation nhẹ: scene entrance và callout float; tắt theo `prefers-reduced-motion`.
+- Không phụ thuộc ảnh stock hoặc URL ảnh bên ngoài; SVG được nhúng trực tiếp để tránh asset bị hỏng và layout shift.
+
+### UX / Navigation
+- Hero và KPI strip chỉ xuất hiện ở tab Trang chủ; khi chuyển sang Tính tiền / Thị trường / Cảnh báo / Hệ thống, hai khu vực này được ẩn để người dùng tập trung đúng tác vụ.
+- Giữ nguyên hệ thống 5 tab, API contract, logic tính toán, localStorage history, chart, email test và health panel.
+- Giữ cuộn trang tự nhiên; không khóa wheel hoặc ép chuyển section toàn màn hình.
+
+### PWA / Cache
+- Đổi service worker cache từ `ecoride-static-v2` sang `ecoride-static-v3` để trình duyệt tải lại giao diện mới.
+- Đồng bộ `index.html`, `sw.js`, `manifest.webmanifest` trong `public/` với bản root.
+- Manifest theme/background color cập nhật theo light theme mặc định.
+
+### Kiểm tra
+- JavaScript inline đã kiểm tra cú pháp bằng `node --check`.
+- CSS đã parse bằng `tinycss2`: không có parse error.
+- `manifest.webmanifest` và bản public mirror là JSON hợp lệ.
+- Backend `api/index.py`, `vercel.json`, `.env.example` và business logic không bị thay đổi.
+- Browser screenshot automation không chạy được trong môi trường build hiện tại do Chromium bị môi trường chặn truy cập trang local; cần kiểm tra lại trực tiếp sau khi chạy/deploy trên trình duyệt thật.
