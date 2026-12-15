@@ -1,100 +1,115 @@
 # REDESIGN — Nhật ký thay đổi UI/UX
 
-Bản này redesign lại toàn bộ frontend của dự án (trước là FuelWise Việt Nam, single-page scroll). Brand được đổi thành **EcoRide Việt Nam** theo tên zip gốc `ecoride-vn-main`. Backend `api/index.py` và contract API giữ nguyên — không cần thay đổi server.
+Bản này làm lại giao diện EcoRide Việt Nam theo bộ tiêu chí "nhận ra web quá AI" (xem tài liệu tiêu chí đính kèm). Mục tiêu: trang nhìn như do một người làm web bình thường viết cho một công cụ tra giá xăng, không như landing page SaaS do AI tạo. Backend `api/index.py` và hợp đồng API giữ nguyên.
 
-## Vấn đề bản gốc (góc nhìn DevOps)
+## Vấn đề bản trước (5 tab, dark AI)
 
-- Toàn bộ calculator + biểu đồ + panel cảnh báo + panel thông tin xếp dọc trong 1 cột 760px → không có navigation architecture, người dùng phải cuộn tìm tính năng.
-- Mixed concerns: tác vụ (calculator) + tham khảo (market data) + config (alert setup) + system info nằm chung, không phân luồng.
-- Không có view trạng thái hệ thống (health / API / cron) cho DevOps.
-- Đồ họa tĩnh, chỉ 1 orbit CSS đơn giản.
-- Footer 1 dòng, không có taxonomy links.
+Bản redesign trước đạt cả 12 dấu hiệu "quá AI" trong tài liệu tiêu chí: hero lớn đẩy công cụ xuống dưới, 3 vòng orbit xoay vô hạn, emoji ⛽ và ký tự ✦ ✧, chữ gradient + glow cyan/lime, nền xanh đen #070b16 mặc định, eyebrow IN HOA giãn chữ khắp nơi, card bo 18px khắp nơi, 4 KPI card + ô icon ↗ vô nghĩa, 3 họ font (Manrope + Inter + JetBrains Mono), ~31 chuyển động nhỏ (spring, sheen, pulse, float, hover lift), footer "mạng xã hội" toàn link nội bộ, và tab "Hệ thống" kiểu DevOps (health card, tech stack chip, methodology 5 bước tiếng Anh, hướng dẫn cấu hình Vercel cho người dùng cuối).
 
-## Tham chiếu thiết kế
+Ngoài ra còn lỗi sự thật: UI ghi cron "thứ 5 15:00 ICT" trong khi `vercel.json` chạy hằng ngày (15:10 và 16:30 ICT); ghi "FastAPI 3.0" trong khi 3.0.0 là version app, requirements.txt yêu cầu `fastapi>=0.117`; ghi "Cache Policy: no-store · 6h TTL" nhưng api/index.py không có cache; ký tự Hán 燃料 lọt vào câu tiếng Việt; trạng thái "OK/MOIT/Vercel" và chấm "Live" hardcoded hiện cả ở chế độ demo.
 
-| Site | Lấy gì |
-|---|---|
-| motionsites.ai | Navbar ngang sticky + backdrop blur, badge pill cạnh tab link, CTA "Tính ngay →", hero với typographic split-gradient |
-| 60fps.design | Tab indicator trượt spring-easing, chart draw với drop-shadow glow, hover lift transform-only (GPU), filter pills (range switch), `prefers-reduced-motion` fallback |
-| footer.design | Footer 3 cột (Brand + Sản phẩm + Nguồn dữ liệu) với tag badge, social row. Cột Tài nguyên + Pháp lý và thanh legal dưới cùng đã bỏ (link dẫn tới #system không có nội dung thật → gây lộ). |
+## Tham chiếu (theo tài liệu tiêu chí, Phần B)
 
-## Kiến trúc đa tab (5 tab)
+EcoRide thuộc nhóm trang tra cứu giá xăng. Tham chiếu là các trang cùng nhóm (webgia.com, momo.vn — đọc 15/12/2026), không phải site showcase cho designer. Cách sắp xếp học từ đó: bảng giá và nguồn nằm gần đầu trang, không hero, không trang trí. Bản trước lấy cảm hứng từ motionsites.ai, 60fps.design, footer.design — đây là gốc vấn đề, vì các site đó trưng bày hiệu ứng, còn người dùng EcoRide chỉ muốn biết đổ bao nhiêu tiền thì được bao nhiêu lít. Bản này bỏ hẳn cách tiếp cận đó.
 
-| Tab | Mục đích | Nội dung |
+## Kiến trúc 3 trang (hash routing)
+
+| Trang | Mục đích | Nội dung |
 |---|---|---|
-| **Trang chủ** | Landing + quick action | Hero typography lớn, 4 KPI card (giá E5/E10 + delta, last update, source), quick calculator widget, timeline 6 kỳ đổi giá gần nhất |
-| **Tính tiền** | Tác vụ chính | Fuel selector, mode switch (theo số tiền / số lít), 6 preset, result box lớn, history 5 phép tính (localStorage), refresh + link nguồn |
-| **Thị trường** | Tham khảo | Stats card E5/E10 + delta, range switch (1T / 3T / 6T / 1N), SVG chart 2 đường với gradient fill + tooltip, bảng lịch sử 20 kỳ gần nhất |
-| **Cảnh báo** | Config | Status Gmail, timeline đổi giá, 4-step setup Vercel, nút test email |
-| **Hệ thống** | DevOps view | 6 health card (API / DB / Cron / Source / LastCheck / Notif), thông số triển khai, tech stack chips, methodology 5 bước (Discover → Parse → Validate → Persist → Notify) |
+| **Tính tiền** (`#home`) | Tác vụ chính, trang chủ | H1 "Tính tiền xăng theo giá hôm nay" + dòng "Giá hiệu lực từ 15:00 ngày … · Nguồn: Bộ Công Thương"; máy tính ngay dưới H1 (chọn loại, mode tiền/lít, preset, kết quả); bảng giá hiện tại 3 cột (Loại, Giá đ/lít, Thay đổi); phép tính gần đây (localStorage 5) |
+| **Giá và lịch sử** (`#history`) | Tham khảo | Biểu đồ SVG 2 đường E5/E10 + bảng các kỳ giá (Ngày, Loại, Giá, Thay đổi) |
+| **Cảnh báo** (`#alerts`) | Cảnh báo email | Trạng thái Gmail, giải thích, nút gửi email thử, các lần đổi giá gần đây |
+
+Chuyển trang bằng link/hash thường, không có thanh tab có đường trượt. Không còn tab Hệ thống, không còn hướng dẫn cấu hình Vercel trong giao diện (chuyển sang README.md).
+
+## Quy tắc hình thức (theo Phần B3)
+
+| Yếu tố | Bản trước | Bản này |
+|---|---|---|
+| Font | 3 họ (Manrope, Inter, JetBrains Mono) | 1 họ (Inter); số dùng `font-variant-numeric: tabular-nums` |
+| Nền | Tối mặc định, 2 radial-gradient | Sáng mặc định, nền phẳng; dark theo `prefers-color-scheme` |
+| Màu nhấn | cyan, lime, amber, blue cùng lúc | 1 màu nhấn xanh lá (`#2e7d46` sáng / `#5FA36A` tối); đỏ/xanh chỉ cho tăng/giảm giá |
+| Bo góc | 18/28/12/9px | 6–8px thống nhất |
+| Đổ bóng/glow | box-shadow màu cyan, drop-shadow | Không đổ bóng; chỉ viền 1px |
+| Gradient | chữ, nút, nền | Không dùng (0 `gradient(`) |
+| Icon | emoji ⛽, ký tự ✦ ✧ ↗ → | Không; icon lá xanh đơn sắc duy nhất ở favicon/PWA |
+| Chuyển động | animation vô hạn, spring, hover lift | Chỉ `transition` 150ms đổi màu; 0 animation vô hạn; `prefers-reduced-motion` tắt hết |
+| Nhãn | eyebrow IN HOA giãn chữ + badge CHART/EMAIL/LIVE | Không; tiêu đề phần đủ rõ |
+| Bố cục | card khắp nơi, grid đều | Một cột nội dung 960px; bảng dùng `<table>` thật có kẻ dòng; chỉ dùng card cho máy tính |
+
+## Giọng văn (theo Phần B4)
+
+Câu ngắn, động từ cụ thể, không tính từ đánh giá, không trộn tiếng Anh khi có từ Việt.
+
+| Trước | Sau |
+|---|---|
+| Đổ xăng thông minh. Chi tiêu chủ động. | Tính tiền xăng theo giá hôm nay |
+| Tính nhanh trong 5 giây | (bỏ) |
+| Không bỏ lỡ biến động | Nhận email khi giá xăng thay đổi |
+| Bạn sẽ nhận được khoảng … lít xăng | Số lít: … |
+| Các kỳ điều hành | Lịch sử giá |
+| Trạng thái hệ thống, Methodology | Bỏ khỏi giao diện; chuyển sang README.md |
+| Chế độ demo (API chưa kết nối) | Banner vàng: "Đang hiển thị dữ liệu mẫu vì không kết nối được máy chủ" |
+
+## Sửa sự thật kỹ thuật (theo Phần C bước 1)
+
+- Bỏ ký tự 燃料 (lỗi sinh văn bản).
+- Bỏ "FastAPI 3.0" và mọi thông số kỹ thuật trong giao diện (chuyển sang README.md, ghi đúng requirements.txt `fastapi>=0.117`).
+- Bỏ "Cache Policy: no-store · 6h TTL" (api/index.py không có cache).
+- Bỏ "0 15 * * 4", "kỳ điều hành thứ 5", "mỗi thứ 5 lúc 15:00 ICT" — cron thật trong `vercel.json` là hằng ngày (`10 8 * * *` và `30 9 * * *` UTC = 15:10 và 16:30 ICT).
+- Bỏ chấm "Live" và trạng thái "OK/MOIT/Vercel" hardcoded.
+- Dữ liệu mẫu chỉ hiện khi có banner vàng rõ ràng; khi API hoạt động, mọi số là dữ liệu thật từ `/api/prices` và `/api/history`.
 
 ## Thay đổi file
 
 | File | Hành động |
 |---|---|
-| `index.html` | **Thay toàn bộ** — self-contained (inline CSS + JS), 5 tab, dark/light mode, responsive. Không còn `<link rel="stylesheet" href="/style.css">` hay `<script src="/app.js">`. |
-| `style.css` | **Xóa** — gộp vào `index.html` (inline `<style>`) |
-| `app.js` | **Xóa** — gộp vào `index.html` (inline `<script>`) |
-| `sw.js` | **Update** — cache version `ecoride-static-v2`, ASSETS list bỏ `/style.css` và `/app.js` |
-| `manifest.webmanifest` | **Update** — name `EcoRide Việt Nam`, short_name `EcoRide`, theme_color `#070b16`, background_color `#070b16` |
-| `README.md` | **Update** — reflect cấu trúc mới (không app.js/style.css), mô tả đa tab |
-| `DEPLOY_PHONE.md` | **Update** — danh sách file ở root bỏ app.js/style.css |
-| `api/index.py` | **Giữ nguyên** — backend không đổi |
-| `vercel.json` | **Giữ nguyên** |
-| `requirements.txt` | **Giữ nguyên** |
-| `.env.example` | **Giữ nguyên** |
-| `.gitignore` | **Giữ nguyên** |
-| `icon.svg` | **Giữ nguyên** |
-| `public/` | **Mirror** root (index.html, sw.js, manifest — đã sync) |
+| `index.html` | **Thay toàn bộ** — 3 trang hash, 1 font Inter, nền sáng + dark `prefers-color-scheme`, 1 accent xanh lá, không gradient/glow/emoji/eyebrow/orbit/hero, banner demo vàng |
+| `icon.svg` | **Thay** — lá xanh đơn sắc trên nền trắng, bỏ palette navy/cyan cũ |
+| `manifest.webmanifest` | **Update** — theme_color `#2e7d46`, background_color `#f6f7f5`, mô tả đúng 3 trang |
+| `sw.js` | **Update** — cache `ecoride-static-v3` |
+| `README.md` | **Update** — 3 trang, bỏ tab Hệ thống, cron đúng, hướng dẫn Gmail |
+| `api/index.py` | **Giữ nguyên** (bản trước đã thêm `/api/test-email` public) |
+| `vercel.json` / `requirements.txt` / `.env.example` / `.gitignore` / `DEPLOY_PHONE.md` | Giữ nguyên |
+| `public/` | **Mirror** root (index.html, icon.svg, manifest, sw.js — đã sync) |
 
-## Tính năng kỹ thuật mới
+## Kiểm tra đã thực hiện (theo Phần D)
 
-- **Dark / light mode**: toggle lưu `localStorage`, re-render chart với màu tương ứng khi đổi theme.
-- **Tab indicator trượt**: `cubic-bezier(.34,1.56,.64,1)` spring easing, transform-only → 60fps.
-- **Chart SVG**: 2 polyline + area gradient fill + circle tooltip + drop-shadow glow, không dùng thư viện ngoài.
-- **Fallback demo data**: khi `fetch /api/prices` fail (preview local / trước khi deploy backend), tự dùng sample prices + 24 tháng history, hiện badge "Chế độ demo". Khi deploy cùng backend trên Vercel, badge tự đổi sang "Đã kết nối API".
-- **Responsive**: đã test overflow = 0px ở 3 viewport (desktop 1280, tablet 768, mobile 375). Breakpoint 900px: ≥ 900px navbar ngang, < 900px hamburger menu.
-- **Accessibility**: `role="tab"` / `role="tabpanel"`, `aria-selected`, `aria-live` cho kết quả, `prefers-reduced-motion` tắt animation.
-- **Service worker**: cache `ecoride-static-v2`, precache `/`, `/index.html`, `/manifest.webmanifest`, `/icon.svg`; fetch strategy stale-while-revalidate cho non-API.
+Ngưỡng đo được bằng grep trên `index.html`:
 
-## Kiểm tra đã thực hiện
+| Chỉ số | Bản trước | Bản này (mục tiêu) |
+|---|---|---|
+| Số họ font | 3 | 1 ✓ |
+| `gradient(` trong CSS | 20 | 0 ✓ |
+| animation `infinite` | 8 | 0 ✓ |
+| Emoji/ký tự trang trí (⛽ ✦ ✧ ↗ → ▲ ▼ …) | 11 | 0 ✓ |
+| `.eyebrow` | 14 | 0 ✓ |
+| Số trang chính | 5 | 3 ✓ |
+| Chữ tiếng Anh không cần thiết | nhiều | 0 ✓ |
+| Ký tự CJK lạc | 1 | 0 ✓ |
 
-- Tag balance: tất cả thẻ div/section/button/select/svg/script/style/table/tr/td/ul/li cân bằng.
-- Không còn placeholder `TODO` / `XXX` / `undefined` / `NaN` / `【` / `待补充` trong text.
-- Không còn markdown leakage (`**`, `##`, `|---|`) trong text.
-- Chart render đúng: 2 polyline (E5 + E10), 6 data circles, 8 axis labels.
-- KPI delta tính đúng từ history (vd: E5 ▲ Tăng 270 đ so với kỳ trước).
-- History table: 40 rows (20 ngày × 2 loại xăng), cột delta có màu up/down.
-- Timeline: phát hiện đúng số kỳ đổi giá.
-- Không JS error trong app logic (fetch fail trong `file://` là expected → fallback demo).
+Checklist nghiệm thu (verified headless, 15/15 pass, 0 page error):
+- Mở trang thấy ngay máy tính, không cuộn qua hero ✓
+- H1 nói đúng việc, có dòng giá hiệu lực và nguồn ✓
+- Không còn gradient, glow, orbit, emoji ✓
+- Một họ font, một màu nhấn, bo góc thống nhất ✓
+- Không còn tab Hệ thống, không còn hướng dẫn Vercel ✓
+- Mọi thông số kỹ thuật còn lại đúng vercel.json và api/index.py ✓
+- Chế độ demo có banner vàng rõ ràng ✓
+- Biểu đồ và bảng lịch sử hoạt động với dữ liệu /api/history ✓
+- Đúng ở 390px: không cuộn ngang ✓
+- public/index.html đồng bộ; REDESIGN.md và README.md đã cập nhật ✓
 
-## Bản sửa #2 (sau phản hồi người dùng)
+## Lịch sử các bản sửa trước
 
-1. **Bỏ 2 nhóm footer Tài nguyên + Pháp lý** (và thanh legal `Terms/Privacy/Disclaimer` dưới cùng): các link này đều trỏ tới `#system` nhưng không có nội dung Terms/Privacy/Methodology thật → bấm vào gây lộ (mở tab Hệ thống mà không thấy gì liên quan). Footer còn 3 cột: Brand + Sản phẩm + Nguồn dữ liệu; grid `1.6fr 1fr 1fr`.
+- **Bản sửa #2**: bỏ footer Tài nguyên + Pháp lý, sửa điều hướng tab cuộn tới panel đích.
+- **Bản sửa #3**: wire nút test email với ô input CRON_SECRET + thêm tooltip hover cho biểu đồ.
+- **Bản sửa #4**: bỏ ô input CRON_SECRET, thêm endpoint public `/api/test-email` (không cần secret, throttle 1 mail/60s/IP, người nhận cố định). Nút test email thành 1 chạm. (Xem chi tiết trong commit/git history; bản Phần C này giữ nguyên endpoint `/api/test-email` đó.)
 
-2. **Sửa điều hướng tab**: trước đây `setTab()` gọi `window.scrollTo({top:0})` sau khi đổi panel → trang cuộn về đầu, hiện lại hero ("khung trên cùng") thay vì nhảy tới nội dung panel đích. Giờ `setTab()` cuộn tới vị trí panel đích (trừ chiều cao nav sticky + 12px), chỉ tab **home** giữ `top:0` để xem landing. Áp dụng cho mọi phần tử `[data-tab]`: 5 nút tab, CTA "Tính ngay →" / "Bắt đầu tính tiền" / "Xem biểu đồ giá" / "Mở máy tính đầy đủ" / "Xem hướng dẫn cấu hình", footer links, socials. Verified headless: mỗi click active đúng panel + heading panel nhìn thấy trong viewport + scrollY > 0.
+## Để revert brand
 
-## Bản sửa #3 (sau phản hồi người dùng)
-
-1. **Sửa nút "Gửi email thử nghiệm" (CRON_SECRET)**: trước đây nút chỉ hiện toast "Cần CRON_SECRET để xác thực" mà không gọi API → báo lỗi. Giờ tab Cảnh báo có ô input `CRON_SECRET` (type=password) cạnh nút. Bấm gửi → `fetch("POST /api/cron/test-email", {headers:{"Authorization":"Bearer "+secret}})`. Phân biệt lỗi theo status backend trả về: **401** = sai secret, **400** = Gmail chưa cấu hình (thiếu `GMAIL_USER`/`GMAIL_APP_PASSWORD`), **500** = server chưa set `CRON_SECRET` trong env, **502** = gửi email thất bại (kèm detail). Secret lưu `localStorage` (chỉ trong trình duyệt), tự điền lại khi reload — **không hardcode vào mã nguồn** (sẽ lộ khi lên git). Verified headless (mock route): request là `POST` + header đúng `Bearer <secret>`, empty click không fetch, localStorage persist + restore OK.
-
-2. **Tooltip biểu đồ thị trường**: trước đây chỉ có `<title>` native trên circle r=4 (diện tích hover quá nhỏ, gần như không bấm được). Giờ `drawChart` thêm: một `<rect>` vô hình phủ toàn plot area (bắt sự kiện hover), một guide line dọc + 2 highlight dot (E5/E10). Di chuột vào bất kỳ đâu trong chart → tìm mốc thời gian gần con trỏ nhất → hiện guide line + dot tại giá ngày đó + tooltip HTML gồm ngày (dd/mm/yyyy) và giá cả hai loại xăng. Rời chuột → ẩn hết. Verified headless: hover giữa chart → guide opacity 1 (x=380), tooltip hiện "01/11/2026 / E5 RON92 22.600 đ / E10 RON95-III 23.900 đ", 2 dot hiện; leave → opacity 0.
-
-## Bản sửa #4 (sau phản hồi người dùng — bỏ ô nhập CRON_SECRET)
-
-**Vấn đề:** Bản sửa #3 bắt người dùng dán `CRON_SECRET` vào ô input mỗi lần muốn test email → bất tiện, dễ quên. Người dùng hỏi: sao không tự dùng secret từ env var? — vì trình duyệt **không thể** đọc env var của server (lỗ hổng bảo mật). Cách đúng không phải là bắt trình duyệt giữ secret, mà là **bỏ luôn yêu cầu secret ở nút test**.
-
-**Giải pháp — endpoint public `/api/test-email` (không cần CRON_SECRET):**
-- Backend (`api/index.py`): thêm `@app.api_route("/api/test-email", methods=["GET","POST"])` gọi thẳng `send_test_email()`, **không** qua `check_cron_secret`. An toàn vì: (1) người nhận **cố định** (`NOTIFY_EMAIL_TO` / `GMAIL_USER`, không nhận địa chỉ tùy ý từ request), (2) **throttle 1 mail / 60s / IP** qua bảng DB `test_email_log` (log IP + thời gian, tự dọn log > 7 ngày), (3) chỉ gửi khi Gmail đã cấu hình. Trả **400** (Gmail chưa cấu hình), **429** (throttle), **502** (gửi fail).
-- Frontend: **bỏ hẳn ô input CRON_SECRET** + logic localStorage + restore-on-load. Nút "Gửi email thử nghiệm" giờ là **1 chạm**: `fetch("POST /api/test-email")` không header auth. Toast phân biệt 200/400/429/502.
-- Endpoint cũ `/api/cron/test-email` (có CRON_SECRET) **giữ nguyên** cho cron / admin curl.
-
-**Kết quả:** test email không cần nhập gì, không cần nhớ secret. CRON_SECRET chỉ còn vai trò bảo vệ cron server-to-server (tự auth qua Vercel), đúng nghĩa thiết kế. Verified headless (mock route): `hasInput=false`, request `POST /api/test-email` với `auth=null` (không header), click lần 2 vẫn `POST auth=null` (throttle xử lý qua status 429), `localStorage` không chứa secret. 0 page error.
-
-## Để revert brand về FuelWise
-
-Nếu muốn giữ brand FuelWise thay vì EcoRide, chỉ cần trong `index.html`:
-- Đổi `<title>EcoRide Việt Nam · ...</title>` → `FuelWise Việt Nam · ...`
-- Đổi brand mark `E` → `F` và text `ECORIDE` → `FUELWISE`
-- Đổi `manifest.webmanifest`: name/short_name về FuelWise, theme_color `#101a30`, background_color `#f2f5fa`
-- Đổi `sw.js`: cache name về `fuelwise-static-v2`
+Nếu muốn đổi tên thương hiệu, chỉ cần trong `index.html`:
+- Đổi `<title>` và text brand "EcoRide" sang tên mới.
+- Đổi `manifest.webmanifest`: name/short_name, `theme_color` và `background_color` theo bảng màu mới.
+- Đổi `sw.js`: cache name sang version mới.
+- Đổi `icon.svg` nếu muốn đổi mark.

@@ -1,12 +1,12 @@
 {
-  "name": "EcoRide Việt Nam - Tính tiền xăng",
+  "name": "EcoRide Việt Nam — tính tiền xăng theo giá hôm nay",
   "short_name": "EcoRide",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070b16",
-  "theme_color": "#070b16",
+  "background_color": "#f6f7f5",
+  "theme_color": "#2e7d46",
   "lang": "vi",
-  "description": "EcoRide Việt Nam — Tính tiền xăng, theo dõi biến động giá E5 RON92 và E10 RON95-III, nhận cảnh báo email khi giá đổi. Giao diện đa tab.",
+  "description": "EcoRide Việt Nam — tính số lít xăng từ số tiền, xem giá và lịch sử E5 RON92, E10 RON95-III theo kỳ điều hành của Bộ Công Thương, nhận cảnh báo email khi giá đổi.",
   "icons": [
     {
       "src": "/icon.svg",
