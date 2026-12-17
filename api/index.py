@@ -306,7 +306,7 @@ def send_email_price_change(changes, effective_at, source_url):
         '</div>'
     )
     first = changes[0]
-    subject = f'⛽ Giá xăng thay đổi: {first["name"]} {_fmt_vnd(first["new"])} đ/lít'
+    subject = f'Giá xăng mới: {first["name"]} {_fmt_vnd(first["new"])} đ/lít'
     if len(changes) > 1:
         subject += f' (+{len(changes) - 1} loại khác)'
     return _send_email(subject, "\n".join(text_lines), html_body)
