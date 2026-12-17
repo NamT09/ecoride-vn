@@ -29,12 +29,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-SOURCE_LIST = "https://moit.gov.vn/tin-tuc/thong-bao"
+SOURCE_LISTS = [
+    "https://moit.gov.vn/tin-tuc/thong-bao",          # official announcements
+    "https://moit.gov.vn/tin-tuc/cong-thuong-cong-luan",  # "Một số thông tin về việc điều hành giá xăng dầu"
+    "https://moit.gov.vn/tin-tuc",                     # main news feed (both categories above appear here)
+]
 SOURCE_NAME = "Bộ Công Thương"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; VietnamFuelCalculator/3.0; +https://vercel.com)"
 }
 REQUEST_TIMEOUT = 20
+VN_TZ = timezone(timedelta(hours=7))  # Vietnam (ICT, no DST)
 
 
 def db():
@@ -145,39 +150,82 @@ def parse_effective_at(text: str, title: str) -> str:
     raise ValueError("Cannot determine effective date")
 
 
+def _vn_date(y: int, mo: int, d: int):
+    try:
+        return datetime(y, mo, d, tzinfo=VN_TZ)
+    except ValueError:
+        return None
+
+
+def _parse_listing_date(raw: str):
+    """Published date of a listing item: "17/12/2026" text, or 20261217 in an image URL."""
+    if not raw:
+        return None
+    for m in re.finditer(r"(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(\d{4})", raw):
+        dt = _vn_date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        if dt:
+            return dt
+    for m in re.finditer(r"(\d{4})(\d{2})(\d{2})", raw):  # .../upload/2005517/20261217/...
+        dt = _vn_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        if dt:
+            return dt
+    return None
+
+
 def discover_latest_announcement():
-    """All fuel-price announcements on the MOIT listing, newest first (by the date in the title)."""
-    r = requests.get(SOURCE_LIST, headers=HEADERS, timeout=REQUEST_TIMEOUT)
-    r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
+    """All fuel-price announcements on MOIT listings, newest first (by published date).
 
-    import unicodedata
+    MOIT publishes the same adjustment in more than one category: the dated
+    "Thông tin về việc điều hành giá xăng dầu ngày dd/mm" in "thông báo" and an
+    undated "Một số thông tin về việc điều hành giá xăng dầu" in "công luận".
+    Ranking by the date in the TITLE (old approach) always lost the undated one,
+    so the app kept serving the previous period. Ranking by the PUBLISHED date
+    printed on the listing (with the image upload path as fallback) fixes that.
+    """
+    candidates: dict[str, tuple] = {}
+    for list_url in SOURCE_LISTS:
+        r = requests.get(list_url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, "html.parser")
 
-    def _plain(text):
-        t = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
-        return "".join(c for c in t if unicodedata.category(c) != "Mn")
+        import unicodedata
 
-    candidates = []
-    seen = set()
-    for a in soup.find_all("a", href=True):
-        title = " ".join(a.get_text(" ", strip=True).split())
-        href = urljoin(SOURCE_LIST, a["href"])
-        plain = _plain(title)
-        if re.search(r"dieu\s*han\w*\s*gia\s*(?:ban\s*)?xang\s*dau", plain) and href not in seen:
-            seen.add(href)
-            candidates.append((title, href))
+        def _plain(text):
+            t = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
+            return "".join(c for c in t if unicodedata.category(c) != "Mn")
+
+        for article in soup.find_all("article"):
+            a = article.find("a", href=True)
+            if a is None:
+                continue
+            title = " ".join(a.get_text(" ", strip=True).split())
+            href = urljoin(list_url, a["href"])
+            plain = _plain(title or a.get("title") or "")
+            if not re.search(r"dieu\s*han\w*\s*gia\s*(?:ban\s*)?xang\s*dau", plain):
+                continue
+            if not title:  # link text empty: fall back to the title attribute
+                title = " ".join((a.get("title") or "").split())
+
+            date_el = article.find(class_="article-date")
+            raw_date = date_el.get_text(" ", strip=True) if date_el else ""
+            if not raw_date:  # fall back to the upload date in the thumbnail URL
+                m = re.search(r"upload/\d+/(\d{8})/", str(article))
+                raw_date = m.group(1) if m else ""
+            published = _parse_listing_date(raw_date) or _parse_listing_date(title)
+            if published is None:
+                continue
+            prev = candidates.get(href)
+            if prev is None or published > prev[0]:
+                candidates[href] = (published, title)
 
     if not candidates:
-        raise ValueError("No recent fuel-price announcement found on MOIT listing")
+        raise ValueError("No recent fuel-price announcement found on MOIT listings")
 
-    def title_key(item):
-        m = re.search(r"ngay\s*(\d{1,2})\s*[./-]\s*(\d{1,2})(?:\s*[./-]\s*(\d{4}))?", _plain(item[0]))
-        if not m:
-            return (0, 0, 0)
-        year = int(m.group(3) or datetime.now(timezone(timedelta(hours=7))).year)
-        return (year, int(m.group(2)), int(m.group(1)))
-
-    return sorted(candidates, key=title_key, reverse=True)[0]  # newest first -> (title, url)
+    # newest -> (title, url)
+    return max(
+        ((title, href) for href, (published, title) in candidates.items()),
+        key=lambda th: candidates[th[1]][0],
+    )
 
 
 def _mail_config():
@@ -359,9 +407,6 @@ def get_last_checked():
     with db() as con:
         row = con.execute("SELECT MAX(updated_at) AS last_checked FROM fuel_prices").fetchone()
         return row["last_checked"] if row else None
-
-
-VN_TZ = timezone(timedelta(hours=7))
 
 
 def should_refresh(now: datetime | None = None) -> bool:
