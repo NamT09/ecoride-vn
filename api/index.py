@@ -305,11 +305,9 @@ def send_email_price_change(changes, effective_at, source_url):
         '<p style="font-size:11px;color:#78849a;margin-top:16px">Giá tham chiếu, có thể khác giá bán thực tế tại cây xăng. — FuelWise Việt Nam</p>'
         '</div>'
     )
-    subject = "Giá xăng mới: " + " và ".join(
-        f'{item["name"].split()[0]} - {_fmt_vnd(item["new"])}' for item in changes
-    )
+    subject = f'FuelWise Việt Nam – Cập nhật giá xăng ngày {_fmt_time(effective_at).split()[-1]}'
     return _send_email(subject, "\n".join(text_lines), html_body)
-
+    
 
 def send_test_email():
     return _send_email(
