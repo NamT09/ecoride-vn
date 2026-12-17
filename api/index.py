@@ -305,10 +305,13 @@ def send_email_price_change(changes, effective_at, source_url):
         '<p style="font-size:11px;color:#78849a;margin-top:16px">Giá tham chiếu, có thể khác giá bán thực tế tại cây xăng. — FuelWise Việt Nam</p>'
         '</div>'
     )
-    first = changes[0]
-    subject = f'Giá xăng mới: {first["name"]} {_fmt_vnd(first["new"])} đ/lít'
-    if len(changes) > 1:
-        subject += f' (+{len(changes) - 1} loại khác)'
+    # Subject: từng giá vừa đổi, nhìn 1 phát thấy hết — "⛽ E5 17.342↓586 · E10 18.044↓689 đ/lít"
+    parts = []
+    for item in changes:
+        delta = item["new"] - item["old"]
+        arrow = "↑" if delta > 0 else "↓"
+        parts.append(f'{item["name"].split()[0]} {_fmt_vnd(item["new"])}{arrow}{_fmt_vnd(abs(delta))}')
+    subject = "⛽ " + " · ".join(parts) + " đ/lít"
     return _send_email(subject, "\n".join(text_lines), html_body)
 
 
